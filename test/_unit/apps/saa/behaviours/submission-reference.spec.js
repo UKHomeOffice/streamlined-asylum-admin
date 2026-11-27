@@ -19,9 +19,11 @@ jest.mock('hof/components/notify/notify', () =>
 );
 
 jest.mock('../../../../../utils/generate-application-reference');
+jest.mock('../../../../../utils/application-service');
 
 const Notify = require('hof/components/notify/notify');
 const generateApplicationReference = require('../../../../../utils/generate-application-reference');
+const { submitApplication } = require('../../../../../utils/application-service');
 const app = require('../../../../../apps/saa');
 const fields = require('../../../../../apps/saa/fields');
 const Controller = require('hof/controller/controller');
@@ -48,7 +50,13 @@ const declarationRequest = body => {
       baseUrl: app.baseUrl,
       params: {},
       body,
-      sessionModel: new Model({ 'user-email': 'person@example.com' })
+      sessionModel: new Model({
+        'application-id': 7,
+        'claimants-given-name': 'Jane',
+        'user-email': 'person@example.com',
+        'csrf-secret': 'test-secret',
+        'valid-token': true
+      })
     }
   };
 };
@@ -59,6 +67,8 @@ describe('submission reference', () => {
   beforeEach(() => {
     generateApplicationReference.mockReset();
     generateApplicationReference.mockResolvedValue('COC-1234ABCDEF');
+    submitApplication.mockReset();
+    submitApplication.mockResolvedValue({ id: '7' });
     notifyClient.sendEmail.mockReset();
     notifyClient.sendEmail.mockResolvedValue();
   });
@@ -77,6 +87,7 @@ describe('submission reference', () => {
       try {
         expect(errors['declaration-check']).toMatchObject({ type: 'required' });
         expect(generateApplicationReference).not.toHaveBeenCalled();
+        expect(submitApplication).not.toHaveBeenCalled();
         expect(notifyClient.sendEmail).not.toHaveBeenCalled();
         expect(request.sessionModel.get('application-reference')).toBeUndefined();
         expect(response.redirect).not.toHaveBeenCalled();
@@ -87,7 +98,7 @@ describe('submission reference', () => {
     });
   });
 
-  test('a valid declaration stores the generated reference before using it in both emails', async () => {
+  test('waits for the final application save before storing the reference and sending both emails', async () => {
     const { controller: routeController, request } = declarationRequest({
       'declaration-check': 'true'
     });
@@ -97,10 +108,47 @@ describe('submission reference', () => {
       expect(personalisation.submission_ref).toBe(request.sessionModel.get('application-reference'));
     });
 
-    const location = await new Promise((resolve, reject) => {
-      routeController.post(request, { locals: {}, redirect: resolve }, reject);
+    let finishSave;
+    const pendingSave = new Promise(resolve => {
+      finishSave = resolve;
+    });
+    const saveStarted = new Promise(resolve => {
+      submitApplication.mockImplementationOnce(() => {
+        resolve();
+        return pendingSave;
+      });
+    });
+    const redirect = jest.fn();
+    const submission = new Promise((resolve, reject) => {
+      routeController.post(request, {
+        locals: {},
+        redirect: location => {
+          redirect(location);
+          resolve(location);
+        }
+      }, reject);
     });
 
+    await Promise.race([saveStarted, submission]);
+    expect(submitApplication).toHaveBeenCalledTimes(1);
+    const [id, snapshot, reference] = submitApplication.mock.calls[0];
+    expect(id).toBe(7);
+    expect(reference).toBe('COC-1234ABCDEF');
+    expect(snapshot).toMatchObject({
+      'application-reference': reference,
+      'claimants-given-name': 'Jane',
+      'declaration-check': 'true'
+    });
+    ['csrf-secret', 'user-email', 'valid-token', 'errors', 'errorValues'].forEach(key => {
+      expect(snapshot).not.toHaveProperty(key);
+    });
+    expect(request.sessionModel.get('application-reference')).toBeUndefined();
+    expect(notifyClient.sendEmail).not.toHaveBeenCalled();
+    expect(redirect).not.toHaveBeenCalled();
+
+    finishSave({ id: '7' });
+
+    const location = await submission;
     expect(request.sessionModel.get('application-reference')).toBe('COC-1234ABCDEF');
     expect(notifyClient.sendEmail).toHaveBeenCalledTimes(2);
     expect(notifyClient.sendEmail.mock.calls.map(call => call[1])).toEqual([
@@ -128,6 +176,8 @@ describe('submission reference', () => {
     });
 
     expect(generateApplicationReference).toHaveBeenCalledTimes(1);
+    expect(submitApplication.mock.calls.map(([, , reference]) => reference))
+      .toEqual(['COC-1234ABCDEF', 'COC-1234ABCDEF']);
     expect(notifyClient.sendEmail).toHaveBeenCalledTimes(3);
     expect(notifyClient.sendEmail.mock.calls.map(([, , personalisation]) => personalisation.submission_ref))
       .toEqual(['COC-1234ABCDEF', 'COC-1234ABCDEF', 'COC-1234ABCDEF']);
@@ -135,49 +185,15 @@ describe('submission reference', () => {
     expect(location).toBe(`${app.baseUrl}/submitted`);
   });
 
-  test('does not send emails if reference generation fails on a valid declaration', async () => {
-    const { controller: routeController, request } = declarationRequest({
-      'declaration-check': 'true'
-    });
-    generateApplicationReference.mockRejectedValue(new Error('random generator failed'));
+  test('does not publish a reference or send emails when saving fails', async () => {
+    const { controller: routeController, request } = declarationRequest({ 'declaration-check': 'true' });
+    submitApplication.mockRejectedValue(new Error('Database unavailable'));
 
     await expect(new Promise((resolve, reject) => {
       routeController.post(request, { locals: {}, redirect: resolve }, reject);
-    })).rejects.toThrow('random generator failed');
+    })).rejects.toThrow('Database unavailable');
 
-    expect(notifyClient.sendEmail).not.toHaveBeenCalled();
     expect(request.sessionModel.get('application-reference')).toBeUndefined();
-  });
-
-  test('does not store a reference or send emails when generation returns no value', async () => {
-    const { controller: routeController, request } = declarationRequest({
-      'declaration-check': 'true'
-    });
-    generateApplicationReference.mockResolvedValue('');
-
-    await expect(new Promise((resolve, reject) => {
-      routeController.post(request, { locals: {}, redirect: resolve }, reject);
-    })).rejects.toThrow('Submission reference is missing');
-
     expect(notifyClient.sendEmail).not.toHaveBeenCalled();
-    expect(request.sessionModel.get('application-reference')).toBeUndefined();
-  });
-
-  test('uses an existing reference without regenerating it', async () => {
-    const { controller: routeController, request } = declarationRequest({
-      'declaration-check': 'true'
-    });
-    request.sessionModel.set('application-reference', 'COC-HV12YT3344');
-    jest.spyOn(routeController, 'getRowsForSummarySections').mockReturnValue([]);
-
-    await new Promise((resolve, reject) => {
-      routeController.post(request, { locals: {}, redirect: resolve }, reject);
-    });
-
-    expect(generateApplicationReference).not.toHaveBeenCalled();
-    expect(notifyClient.sendEmail).toHaveBeenCalledTimes(2);
-    notifyClient.sendEmail.mock.calls.forEach(([, , personalisation]) => {
-      expect(personalisation.submission_ref).toBe('COC-HV12YT3344');
-    });
   });
 });

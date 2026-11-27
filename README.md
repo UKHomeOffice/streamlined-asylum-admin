@@ -15,9 +15,9 @@ const generateApplicationReference = require('./utils/generate-application-refer
 const reference = await generateApplicationReference();
 ```
 
-The submission email behaviour stores the generated reference in the session
-before sending either email, reusing an existing reference on retries. Both
-emails and the confirmation page use that session value.
+The declaration saves the final application and its reference before sending
+either email. After the save succeeds, the reference is stored in the session and
+used by both emails and the confirmation page. Retries reuse the same reference.
 
 ## Dependabot auto-merge
 
