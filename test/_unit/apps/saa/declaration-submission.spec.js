@@ -1,12 +1,12 @@
 'use strict';
 
 jest.mock(
-  '../../../../../apps/saa/behaviours/check-email-token',
+  '../../../../apps/saa/behaviours/check-email-token',
   () => superclass => superclass
 );
 
-jest.mock('../../../../../config', () => ({
-  ...jest.requireActual('../../../../../config'),
+jest.mock('../../../../config', () => ({
+  ...jest.requireActual('../../../../config'),
   govukNotify: {
     notifyApiKey: 'notify-key',
     emailTemplates: { submissionConfirmationTemplateId: 'submission-template-id' },
@@ -18,14 +18,17 @@ jest.mock('hof/components/notify/notify', () =>
   jest.fn().mockImplementation(() => ({ sendEmail: jest.fn().mockResolvedValue() }))
 );
 
-jest.mock('../../../../../utils/generate-application-reference');
-jest.mock('../../../../../utils/application-service');
+jest.mock('../../../../utils', () => ({
+  ...jest.requireActual('../../../../utils'),
+  generateApplicationReference: jest.fn()
+}));
+jest.mock('../../../../utils/application-service');
 
 const Notify = require('hof/components/notify/notify');
-const generateApplicationReference = require('../../../../../utils/generate-application-reference');
-const { submitApplication } = require('../../../../../utils/application-service');
-const app = require('../../../../../apps/saa');
-const fields = require('../../../../../apps/saa/fields');
+const { generateApplicationReference } = require('../../../../utils');
+const { submitApplication } = require('../../../../utils/application-service');
+const app = require('../../../../apps/saa');
+const fields = require('../../../../apps/saa/fields');
 const Controller = require('hof/controller/controller');
 const Session = require('hof/controller/behaviour-session');
 const Model = require('hof/model');
@@ -61,7 +64,7 @@ const declarationRequest = body => {
   };
 };
 
-describe('submission reference', () => {
+describe('declaration submission', () => {
   const notifyClient = Notify.mock.results[0].value;
 
   beforeEach(() => {

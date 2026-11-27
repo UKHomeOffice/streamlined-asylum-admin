@@ -1,10 +1,13 @@
 'use strict';
 
-jest.mock('../../../../../utils/generate-application-reference');
+jest.mock('../../../../../utils', () => ({
+  ...jest.requireActual('../../../../../utils'),
+  generateApplicationReference: jest.fn()
+}));
 jest.mock('../../../../../utils/application-service');
 
 const SubmitApplication = require('../../../../../apps/saa/behaviours/submit-application');
-const generateApplicationReference = require('../../../../../utils/generate-application-reference');
+const { generateApplicationReference } = require('../../../../../utils');
 const { submitApplication } = require('../../../../../utils/application-service');
 const Model = require('hof/model');
 

@@ -4,13 +4,12 @@ HOF form for the Send information for your asylum claim
 
 ## Application reference helper
 
-The standalone `utils/generate-application-reference.js` helper returns a promise
+The `generateApplicationReference` function exported by `utils/index.js` returns a promise
 resolving to `COC-` followed by ten cryptographically random uppercase letters or
-digits. It depends only on `crypto-random-string` and does not require HOF, a
-request, or a session:
+digits. It takes no arguments:
 
 ```js
-const generateApplicationReference = require('./utils/generate-application-reference');
+const { generateApplicationReference } = require('./utils');
 
 const reference = await generateApplicationReference();
 ```

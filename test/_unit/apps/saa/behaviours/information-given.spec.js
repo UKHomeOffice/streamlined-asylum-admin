@@ -1,5 +1,5 @@
-const InformationGiven = require('../../../apps/saa/behaviours/information-given');
-const EditRouteStart = require('../../../apps/saa/behaviours/edit-route-start');
+const InformationGiven = require('../../../../../apps/saa/behaviours/information-given');
+const EditRouteStart = require('../../../../../apps/saa/behaviours/edit-route-start');
 const Session = require('hof/controller/behaviour-session');
 const BaseController = require('hof/controller/base-controller');
 const Model = require('hof/model');

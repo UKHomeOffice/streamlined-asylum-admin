@@ -2,7 +2,7 @@
 
 const { sessionDefaults } = require('../../../config');
 const applicationService = require('../../../utils/application-service');
-const generateApplicationReference = require('../../../utils/generate-application-reference');
+const { generateApplicationReference } = require('../../../utils');
 const { APPLICATION_REFERENCE_FIELD } = require('../../../utils/constants');
 
 const submitApplication = superclass =>
