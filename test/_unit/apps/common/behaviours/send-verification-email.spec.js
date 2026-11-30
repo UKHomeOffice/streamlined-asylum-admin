@@ -1,4 +1,4 @@
-jest.mock('../../../config', () => ({
+jest.mock('../../../../../config', () => ({
   govukNotify: {
     notifyApiKey: 'notify-key',
     emailTemplates: {
@@ -27,14 +27,14 @@ jest.mock('hof/lib/logger', () => {
   return jest.fn(() => log);
 });
 
-jest.mock('../../../utils/save-token', () => ({
+jest.mock('../../../../../utils/save-token', () => ({
   save: jest.fn()
 }));
 
 const Notify = require('hof/components/notify/notify');
 const logger = require('hof/lib/logger');
-const tokenGenerator = require('../../../utils/save-token');
-const SendVerificationEmail = require('../../../apps/common/behaviours/send-verification-email');
+const tokenGenerator = require('../../../../../utils/save-token');
+const SendVerificationEmail = require('../../../../../apps/common/behaviours/send-verification-email');
 
 describe('send verification email behaviour', () => {
   const notifyClient = Notify.mock.results[0].value;

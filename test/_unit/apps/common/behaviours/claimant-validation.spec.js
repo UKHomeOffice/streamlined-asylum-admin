@@ -1,4 +1,4 @@
-jest.mock('../../../utils/application-service', () => ({
+jest.mock('../../../../../utils/application-service', () => ({
   findOrCreateApplication: jest.fn(),
   ApplicationExistsError: class ApplicationExistsError extends Error {}
 }));
@@ -6,8 +6,8 @@ jest.mock('../../../utils/application-service', () => ({
 const {
   findOrCreateApplication,
   ApplicationExistsError
-} = require('../../../utils/application-service');
-const ClaimantValidation = require('../../../apps/common/behaviours/claimant-validation');
+} = require('../../../../../utils/application-service');
+const ClaimantValidation = require('../../../../../apps/common/behaviours/claimant-validation');
 
 describe('claimant validation behaviour', () => {
   const baseValidate = jest.fn();

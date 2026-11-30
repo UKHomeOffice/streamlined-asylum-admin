@@ -163,6 +163,19 @@ const formatUanForDisplay = uan => {
   return uan.match(/.{4}/g).join('-');
 };
 
+/**
+ * Generates a COC- reference followed by ten uppercase alphanumeric characters.
+ * @returns {Promise<string>} A cryptographically random application reference.
+ */
+const generateApplicationReference = async () => {
+  const { default: cryptoRandomString } = await import('crypto-random-string');
+  const suffix = cryptoRandomString({
+    length: 10,
+    characters: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
+  });
+  return `COC-${suffix}`;
+};
+
 module.exports = {
   logAndThrow,
   sanitiseFilename,
@@ -173,5 +186,6 @@ module.exports = {
   formatDate,
   formatUploadedDocuments,
   isValidUan,
-  formatUanForDisplay
+  formatUanForDisplay,
+  generateApplicationReference
 };
