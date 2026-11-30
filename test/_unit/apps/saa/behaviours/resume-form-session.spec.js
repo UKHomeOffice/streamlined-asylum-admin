@@ -1,8 +1,8 @@
-jest.mock('../../../utils/application-service', () => ({
+jest.mock('../../../../../utils/application-service', () => ({
   findApplicationsByEmail: jest.fn()
 }));
 
-jest.mock('../../../utils', () => ({
+jest.mock('../../../../../utils', () => ({
   formatDate: jest.fn(value => value),
   formatUanForDisplay: jest.fn(value => value),
   logAndThrow: jest.fn((message, publicMessage) => {
@@ -10,7 +10,7 @@ jest.mock('../../../utils', () => ({
   })
 }));
 
-jest.mock('../../../config', () => ({
+jest.mock('../../../../../config', () => ({
   sessionDefaults: {
     preservedKeys: ['csrf-secret', 'user-email', 'valid-token'],
     preservedSteps: ['/continue-to-form', '/which-form'],
@@ -26,13 +26,13 @@ jest.mock('../../../config', () => ({
 
 const {
   findApplicationsByEmail
-} = require('../../../utils/application-service');
+} = require('../../../../../utils/application-service');
 const {
   formatDate,
   formatUanForDisplay,
   logAndThrow
-} = require('../../../utils');
-const ResumeFormSession = require('../../../apps/saa/behaviours/resume-form-session');
+} = require('../../../../../utils');
+const ResumeFormSession = require('../../../../../apps/saa/behaviours/resume-form-session');
 
 describe('resume form session behaviour', () => {
   const baseConfigure = jest.fn();

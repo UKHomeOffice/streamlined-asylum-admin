@@ -1,10 +1,10 @@
-jest.mock('../../../utils', () => ({
-  isValidUan: jest.requireActual('../../../utils').isValidUan,
+jest.mock('../../../../../utils', () => ({
+  isValidUan: jest.requireActual('../../../../../utils').isValidUan,
   formatUanForDisplay: jest.fn().mockReturnValue('1234-5678-9012-3456')
 }));
 
-const { formatUanForDisplay } = require('../../../utils');
-const FormatUanForDisplay = require('../../../apps/common/behaviours/format-uan-for-display');
+const { formatUanForDisplay } = require('../../../../../utils');
+const FormatUanForDisplay = require('../../../../../apps/common/behaviours/format-uan-for-display');
 const Session = require('hof/controller/behaviour-session');
 
 describe('format UAN for display behaviour', () => {

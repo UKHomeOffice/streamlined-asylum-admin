@@ -1,4 +1,4 @@
-const customValidation = require('../../../apps/common/behaviours/custom-validation');
+const customValidation = require('../../../../../apps/common/behaviours/custom-validation');
 
 describe('custom validation behaviour', () => {
   const baseValidateField = jest.fn();

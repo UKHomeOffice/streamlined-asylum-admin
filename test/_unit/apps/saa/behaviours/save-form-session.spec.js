@@ -1,8 +1,8 @@
-jest.mock('../../../utils/application-service', () => ({
+jest.mock('../../../../../utils/application-service', () => ({
   saveApplication: jest.fn()
 }));
 
-jest.mock('../../../config', () => ({
+jest.mock('../../../../../config', () => ({
   sessionDefaults: {
     saveExemptions: ['/form-saved'],
     excludedSnapshotKeys: [
@@ -15,10 +15,10 @@ jest.mock('../../../config', () => ({
   }
 }));
 
-const { saveApplication } = require('../../../utils/application-service');
-const SaveFormSession = require('../../../apps/saa/behaviours/save-form-session');
-const InformationGiven = require('../../../apps/saa/behaviours/information-given');
-const ResumeFormSession = require('../../../apps/saa/behaviours/resume-form-session');
+const { saveApplication } = require('../../../../../utils/application-service');
+const SaveFormSession = require('../../../../../apps/saa/behaviours/save-form-session');
+const InformationGiven = require('../../../../../apps/saa/behaviours/information-given');
+const ResumeFormSession = require('../../../../../apps/saa/behaviours/resume-form-session');
 const Model = require('hof/model');
 
 describe('save form session behaviour', () => {

@@ -1,9 +1,9 @@
-jest.mock('../../../utils/check-token', () => ({
+jest.mock('../../../../../utils/check-token', () => ({
   read: jest.fn(),
   consume: jest.fn()
 }));
 
-jest.mock('../../../config', () => ({
+jest.mock('../../../../../config', () => ({
   auth: {
     allowSkip: true,
     skipEmail: 'skip@example.com',
@@ -11,9 +11,9 @@ jest.mock('../../../config', () => ({
   }
 }));
 
-const getToken = require('../../../utils/check-token');
-const { auth } = require('../../../config');
-const CheckEmailToken = require('../../../apps/saa/behaviours/check-email-token');
+const getToken = require('../../../../../utils/check-token');
+const { auth } = require('../../../../../config');
+const CheckEmailToken = require('../../../../../apps/saa/behaviours/check-email-token');
 
 describe('check email token behaviour', () => {
   const baseGetValues = jest.fn();

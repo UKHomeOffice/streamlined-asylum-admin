@@ -22,6 +22,7 @@ const ResetSectionSummary = require('./behaviours/reset-section-summary');
 const ResumeFormSession = require('./behaviours/resume-form-session');
 const SaveFormSession = require('./behaviours/save-form-session');
 const InformationGiven = require('./behaviours/information-given');
+const SubmitApplication = require('./behaviours/submit-application');
 const SendSubmissionEmails = require('./behaviours/send-submission-emails');
 
 const documentUploadStep = category => ({
@@ -749,7 +750,7 @@ const steps = {
     next: '/declaration'
   },
   '/declaration': {
-    behaviours: [Summary, SummaryLabels, SendSubmissionEmails],
+    behaviours: [Summary, SummaryLabels, SubmitApplication, SendSubmissionEmails],
     sections: require('./sections/summary-data-sections'),
     fields: ['declaration-check'],
     next: '/submitted'

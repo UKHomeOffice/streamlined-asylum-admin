@@ -2,7 +2,6 @@
 
 const Notify = require('hof/components/notify/notify');
 const { normaliseEmail, getNotifyErrorMessage } = require('../../../utils');
-const generateApplicationReference = require('../../../utils/generate-application-reference');
 const { SUBMITTED_INFORMATION_TYPES, APPLICATION_REFERENCE_FIELD } = require('../../../utils/constants');
 const { govukNotify, env } = require('../../../config');
 const logger = require('hof/lib/logger')({ env });
@@ -184,6 +183,7 @@ const getAllDocuments = sessionModel => {
 };
 
 // Requires Summary and SummaryLabels earlier in the step's behaviours to build the /confirm rows.
+// Requires SubmitApplication to persist the application and set the reference before sending emails.
 const sendSubmissionEmails = superclass =>
   class extends superclass {
     /**
@@ -207,10 +207,11 @@ const sendSubmissionEmails = superclass =>
       };
     }
 
-    async sendSubmissionEmails(req, referenceNumber) {
+    async sendSubmissionEmails(req) {
       const templateId = govukNotify.emailTemplates.submissionConfirmationTemplateId;
       const userEmail = normaliseEmail(req.sessionModel.get('user-email'));
       const caseworkerEmail = normaliseEmail(govukNotify.caseworkerEmail);
+      const referenceNumber = req.sessionModel.get(APPLICATION_REFERENCE_FIELD);
 
       if (!templateId || !userEmail || !caseworkerEmail) {
         throw new Error('Submission email template, user email or caseworker email is missing');
@@ -245,13 +246,7 @@ const sendSubmissionEmails = superclass =>
           return next(err);
         }
         try {
-          const existingReference = req.sessionModel.get(APPLICATION_REFERENCE_FIELD);
-          const referenceNumber = existingReference || await generateApplicationReference();
-          if (!referenceNumber) {
-            throw new Error('Submission reference is missing');
-          }
-          req.sessionModel.set(APPLICATION_REFERENCE_FIELD, referenceNumber);
-          await this.sendSubmissionEmails(req, referenceNumber);
+          await this.sendSubmissionEmails(req);
           return next();
         } catch (error) {
           const errorMessage =

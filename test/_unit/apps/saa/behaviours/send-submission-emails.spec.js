@@ -67,7 +67,7 @@ describe('send submission emails behaviour', () => {
     req = {
       sessionModel: {
         get: jest.fn(key => session[key]),
-        set: jest.fn((key, value) => { session[key] = value; })
+        set: jest.fn()
       }
     };
     baseSaveValues.mockReset();
@@ -104,8 +104,7 @@ describe('send submission emails behaviour', () => {
       'person@example.com',
       { ...common, show_information_types: 'no', information_types: '' }
     );
-    expect(req.sessionModel.get.mock.calls.filter(([key]) => key === 'application-reference')).toHaveLength(1);
-    expect(req.sessionModel.set).toHaveBeenCalledWith('application-reference', 'COC-HV12YT3344');
+    expect(req.sessionModel.set).not.toHaveBeenCalled();
     expect(next).toHaveBeenCalledWith();
   });
 
@@ -131,9 +130,11 @@ describe('send submission emails behaviour', () => {
   test('does not send emails when the submission reference is missing', async () => {
     delete session['application-reference'];
 
-    await expect(behaviour.sendSubmissionEmails(req)).rejects.toThrow('Submission reference is missing');
+    await behaviour.saveValues(req, {}, next);
 
     expect(notifyClient.sendEmail).not.toHaveBeenCalled();
+    expect(req.sessionModel.set).not.toHaveBeenCalled();
+    expect(next).toHaveBeenCalledWith(new Error('Submission reference is missing'));
   });
 
   test('logs and propagates Notify errors without emailing the user', async () => {
