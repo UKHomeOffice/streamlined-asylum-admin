@@ -16,7 +16,24 @@ Feature: SAA end-to-end journeys
       | T5: Add a child as a dependant   | Check your answers                                 |
       | T6: Remove a child as a dependant | Check your answers                                |
       | T7: Report a death                | Check your answers                                 |
-                           
+      | T8: Update personal details change your name and someone else name | Check your answers |
+      | T9: Update personal details change your date of birth | Check your answers |
+      | T10: Update personal details change your nationality | Check your answers |
+      | T11: Update personal details change your address | Check your answers |
+      | T12: Update personal details change your email address | Check your answers |
+      | T13: Update personal details change your phone number | Check your answers |
+      | T14: Update all personal details | Check your answers |
+      | T15: Update name and phone number personal details | Check your answers |
+      | T16: Update nationality and addresspersonal details | Check your answers |
+    #T17: select Name and Nationality, answer No to both name questions, then choose “Yes, continue” on “No changes made” to proceed to Nationality and its check-your-answers page. The screenshot indicates that choosing No on “No changes made” returns to the Name section instead.
+      | T17: Update personal details-Skip name changes and update nationality | Check your answers |
+    #T18 T19: Select Nationality and email address, Answer No to your nationality and also No to someone else's nationality, expected is screenshot 1 , then check that Yes will continue next section update, ie to change email address and Another journey T18, No will again go to 'do you want to change nationality' page
+      | T18: Update personal details-Skip nationality changes and update email | Check your answers |
+      | T19: Update personal details-Cancel no nationality changes | Do you need to change your nationality? |
+    #1) T20 -update personal details - change address, Answer No to 'have you moved to new address' and Answer Yes to 'do you need to change the address we send you letters' 2) T21  -update personal details - change address, Answer No to have you moved to new address and Answer No to 'do you need to change the address we send you letters',  
+      | T20: Update personal details-Change contact address without moving | Check your answers |
+      | T21: Update personal details-No address changes | You have not changed any address, do you want to continue? |
+   
   Scenario: Validate the contact us by email page
     Given I visit the streamlined asylum admin page
     When I complete the SAA journey pertaining to "T3: No evidence or other request"

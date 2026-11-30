@@ -60,6 +60,7 @@ Feature: Supporting evidence validations
     And I select continue
     Then I should see "There is a problem" error message displayed
     And I should see "Select if you need to update personal details" error summary
+
   # Do you need to add or remove a child or partner as a dependant?
     When I complete the "Do you need to update personal details?" page
     And I select continue
@@ -132,4 +133,39 @@ Feature: Supporting evidence validations
     And I select continue
     Then I should see "There is a problem" error message displayed
     And I should see "Select a country of nationality" error summary
+
+# Personal details scenario validations
+  Scenario Outline: Validate required answers when updating personal details
+    Given I visit the streamlined asylum admin page
+    When I choose to navigate to "About the person who made the claim" page
+    And I complete the "About the person who made the claim" page
+    And I select continue
+    And I complete the "Has there been a decision on the asylum claim?" page
+    And I complete the "What is your email address?" page
+    And I complete the "Continue to your form" page
+    And I complete the "Which form do you need to continue?" page
+    And I complete the "Information you have given us" page
+    And I complete the "Claimant's name" page with "TEST" and "FamilyName"
+    And I complete the "Claimant's main language" page
+    And I complete the "Are you completing the form for you or someone else?" page
+    And I complete the "Who are you?" page
+    And I select continue
+    Then I should see "There is a problem" error message displayed
+    And I should see "Select if you need to update personal details" error summary
+    When I choose to update personal details
+    And I select continue
+    Then I should see "There is a problem" error message displayed
+    And I should see "Select what details you need to change" error summary
+    When I select the "<Section>" personal details section
+    And I select continue
+    Then I should see "There is a problem" error message displayed
+    And I should see "<Error summary>" error summary
+    Examples:
+      | Section       | Error summary                                       |
+      | Name          | Select if you need to change your name              |
+      | Date of Birth | Select if you want to change your date of birth     |
+      | Nationality   | Select if you need to change your nationality       |
+      | Address       | Select if you have a new UK  address                |
+      | Email address | Enter your old email address¬Enter your new email address¬Confirm your new email address |
+      | Phone number  | Select if it is your own phone number               |
 
