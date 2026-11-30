@@ -336,16 +336,16 @@
         "header": "Change someone else's name"
       },
       "someone-else-nationality": {
-        "header": "Nationality"
+        "header": "Change someone else's nationality"
       },
       "evidence": {
-        "header": "Evidence"
+        "header": "Send evidence for your claim"
       },
       "nationality": {
         "header": "Change your nationality"
       },
       "email-address": {
-        "header": "Change your email address"
+        "header": "Email address"
       },
       "address": {
         "header": "Change your address"
@@ -354,7 +354,7 @@
         "header": "Address"
       },
       "phone-number": {
-        "header": "Change your phone number"
+        "header": "Phone number"
       },
       "provide-photo-identity": {
         "header": "Photo identity document"
@@ -363,7 +363,7 @@
         "header": "Add or remove dependants"
       },
       "death": {
-        "header": "Tell us someone on your claim died"
+        "header": "Tell us someone on your claim has died"
       },
       "something-else": {
         "header": "Something else"
