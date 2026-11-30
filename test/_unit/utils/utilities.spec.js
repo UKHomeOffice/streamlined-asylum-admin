@@ -1,3 +1,5 @@
+const { execFileSync } = require('node:child_process');
+
 const mockLogger = { error: jest.fn() };
 
 jest.mock('hof/lib/logger', () => jest.fn(() => mockLogger));
@@ -16,6 +18,16 @@ const {
 } = require('../../../utils/index');
 
 describe('SAA utilities tests', () => {
+  test('generates a COC- reference with ten uppercase alphanumeric characters', () => {
+    // Run in Node because Jest's default configuration cannot load the ESM dependency.
+    const reference = execFileSync(process.execPath, ['--input-type=module', '-e', `
+      import utils from './utils/index.js';
+      process.stdout.write(await utils.generateApplicationReference());
+    `], { encoding: 'utf8' });
+
+    expect(reference).toMatch(/^COC-[A-Z0-9]{10}$/);
+  });
+
   test('should redact the middle of a filename while keeping the start and extension visible', () => {
     expect(sanitiseFilename('passport-scan.pdf')).toBe('pa**REDACTED**an.pdf');
   });
