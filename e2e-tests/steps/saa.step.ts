@@ -1,10 +1,216 @@
 import { expect } from '@playwright/test';
 import { createBdd } from 'playwright-bdd';
-import { test } from '../fixture/fixtures';
+import { test, type Pages } from '../fixture/fixtures';
 import { ConstantsLib as c } from '../utility-helper/constants-lib';
 // import { DataTable } from '@cucumber/cucumber';
 
 export const { Given, When, Then } = createBdd(test);
+
+const personalDetailsJourneys: Record<string, string> = {
+  't8: update personal details change your name and someone else name': 'Name',
+  't9: update personal details change your date of birth': 'Date of Birth',
+  't10: update personal details change your nationality': 'Nationality',
+  't11: update personal details change your address': 'Address',
+  't12: update personal details change your email address': 'Email address',
+  't13: update personal details change your phone number': 'Phone number'
+};
+
+const combinedPersonalDetailsJourneys: Record<string, string[]> = {
+  't14: update all personal details': ['Name', 'Date of Birth', 'Nationality', 'Address', 'Email address', 'Phone number'],
+  't15: update first and last personal details': ['Name', 'Phone number'],
+  't16: update middle two personal details': ['Nationality', 'Address']
+};
+
+const nameNoChangesJourneys: Record<string, string[]> = {
+  't17: update personal details-skip name changes and update nationality': ['Name', 'Nationality']
+};
+
+const nationalityNoChangesJourneys: Record<string, boolean> = {
+  't18: update personal details-skip nationality changes and update email': true,
+  't19: update personal details-cancel no nationality changes': false
+};
+
+const addressNoHomeChangeJourneys: Record<string, boolean> = {
+  't20: update personal details-change contact address without moving': true,
+  't21: update personal details-no address changes': false
+};
+
+async function selectRadioOptionAndContinue(pages: Pages, answer: string): Promise<void> {
+  await pages.basePage.assertAccessibility();
+  await pages.basePage.selectRadioOptionWithText(answer);
+  await pages.basePage.clickContinueButton();
+}
+
+async function uploadEvidenceAndContinue(pages: Pages): Promise<void> {
+  const page = pages.basePage.page;
+  await pages.basePage.assertAccessibility();
+  await page.locator('input[type=file]').first().setInputFiles(
+    pages.basePage.getUploadFilePath(c.EVIDENCE_UPLOAD_FILE)
+  );
+  await page.locator('#uploaded-documents a').first().waitFor({ state: 'visible' });
+  await page.locator("form[name='file-upload-form'] button[class='govuk-button']").click();
+}
+
+async function selectPersonalDetailsSections(pages: Pages, sections: string[]): Promise<void> {
+  const page = pages.basePage.page;
+  await pages.basePage.assertAccessibility();
+  for (const section of sections) {
+    await page.getByRole('checkbox', { name: section, exact: true }).check();
+  }
+  await pages.basePage.clickContinueButton();
+}
+
+async function completePersonalDetailsNameChangeJourney(pages: Pages): Promise<void> {
+  const page = pages.basePage.page;
+
+  await pages.basePage.assertAccessibility();
+  await selectRadioOptionAndContinue(pages, c.OPTION_YES);
+  await selectRadioOptionAndContinue(pages, 'An error');
+
+  await pages.basePage.assertAccessibility();
+  await page.locator('#given-name').fill('New Given');
+  await page.locator('#family-name').fill('New Family');
+  await pages.basePage.clickContinueButton();
+  await uploadEvidenceAndContinue(pages);
+
+  await pages.basePage.assertAccessibility();
+  await pages.basePage.clickContinueButton();
+  await selectRadioOptionAndContinue(pages, c.OPTION_YES);
+  await selectRadioOptionAndContinue(pages, c.OPTION_MY_CHILD);
+  await selectRadioOptionAndContinue(pages, 'An error');
+
+  await pages.basePage.assertAccessibility();
+  await page.locator('#someone-else-old-given-name').fill('Old Given');
+  await page.locator('#someone-else-old-family-name').fill('Old Family');
+  await page.locator('#someone-else-new-given-name').fill('Changed Given');
+  await page.locator('#someone-else-new-family-name').fill('Changed Family');
+  await pages.basePage.clickContinueButton();
+  await uploadEvidenceAndContinue(pages);
+}
+
+async function completePersonalDetailsJourney(pages: Pages, section: string): Promise<void> {
+  const page = pages.basePage.page;
+
+  switch (section) {
+    case 'Date of Birth':
+      await selectRadioOptionAndContinue(pages, c.OPTION_YES);
+      await pages.basePage.assertAccessibility();
+      await pages.basePage.enterDateOrDob(c.DOB_1990);
+      await pages.basePage.clickContinueButton();
+      await uploadEvidenceAndContinue(pages);
+      break;
+    case 'Nationality': {
+      await selectRadioOptionAndContinue(pages, c.OPTION_YES);
+      await pages.basePage.assertAccessibility();
+      const nationality = page.getByRole('combobox', { name: 'Select a country' });
+      await nationality.fill(c.CHILD_NATIONALITY);
+      await page.getByRole('option', { name: c.CHILD_NATIONALITY, exact: true }).click();
+      await pages.basePage.clickContinueButton();
+      await pages.basePage.assertAccessibility();
+      await page.locator('#reason-nationality-change').fill('Correcting a previous error');
+      await pages.basePage.clickContinueButton();
+      await uploadEvidenceAndContinue(pages);
+      break;
+    }
+    case 'Address':
+      await selectRadioOptionAndContinue(pages, c.OPTION_YES);
+      await pages.basePage.assertAccessibility();
+      await page.locator('#home-address-line-1').fill('10 Test Street');
+      await page.locator('#home-address-line-2').fill('');
+      await page.locator('#home-address-town-or-city').fill('London');
+      await page.locator('#home-address-postcode').fill('SW1A 1AA');
+      await pages.basePage.enterDateOrDob(c.CHILD_DOB);
+      await pages.basePage.selectRadioOptionWithText(c.OPTION_YES);
+      await pages.basePage.clickContinueButton();
+      break;
+    case 'Email address':
+      await pages.basePage.assertAccessibility();
+      await page.locator('#old-email-address').fill(c.SAS_HOF_EMAIL);
+      await page.locator('#new-email-address').fill('updated-saa@example.com');
+      await page.locator('#confirm-new-email-address').fill('updated-saa@example.com');
+      await pages.basePage.clickContinueButton();
+      break;
+    case 'Phone number':
+      await pages.basePage.selectRadioOptionWithText(c.OPTION_YES);
+      await pages.basePage.clickContinueButton();
+      await pages.basePage.assertAccessibility();
+      await page.locator('#old-phone-number').fill('07123456789');
+      await page.locator('#new-phone-number').fill('07123456780');
+      await page.locator('#confirm-new-phone-number').fill('07123456780');
+      await pages.basePage.clickContinueButton();
+      break;
+    default:
+      throw new Error(`Unsupported personal details section: ${section}`);
+  }
+}
+
+async function continueToNextPersonalDetailsSection(pages: Pages, section: string): Promise<void> {
+  await pages.basePage.clickContinueButton();
+  if (section === 'Date of Birth' || section === 'Nationality') {
+    await selectRadioOptionAndContinue(pages, c.OPTION_NO);
+  }
+}
+
+async function completeCombinedPersonalDetailsJourney(pages: Pages, sections: string[]): Promise<void> {
+  await selectPersonalDetailsSections(pages, sections);
+
+  for (let index = 0; index < sections.length; index += 1) {
+    const section = sections[index];
+    if (section === 'Name') {
+      await completePersonalDetailsNameChangeJourney(pages);
+    } else {
+      await completePersonalDetailsJourney(pages, section);
+    }
+
+    if (index < sections.length - 1) {
+      await continueToNextPersonalDetailsSection(pages, section);
+    }
+  }
+}
+
+async function completeNameNoChangesJourney(pages: Pages, sections: string[]): Promise<void> {
+  await selectPersonalDetailsSections(pages, sections);
+  await selectRadioOptionAndContinue(pages, c.OPTION_NO);
+  await selectRadioOptionAndContinue(pages, c.OPTION_NO);
+  await selectRadioOptionAndContinue(pages, 'Yes, continue');
+  await completePersonalDetailsJourney(pages, 'Nationality');
+}
+
+async function completeNationalityNoChangesJourney(pages: Pages, continueToEmail: boolean): Promise<void> {
+  await selectPersonalDetailsSections(pages, ['Nationality', 'Email address']);
+  await selectRadioOptionAndContinue(pages, c.OPTION_NO);
+  await selectRadioOptionAndContinue(pages, c.OPTION_NO);
+  await selectRadioOptionAndContinue(
+    pages,
+    continueToEmail ? 'Yes, continue' : 'No, cancel and return to make a change'
+  );
+
+  if (continueToEmail) {
+    await completePersonalDetailsJourney(pages, 'Email address');
+  }
+}
+
+async function completeAddressNoHomeChangeJourney(pages: Pages, changeContactAddress: boolean): Promise<void> {
+  const page = pages.basePage.page;
+  await selectPersonalDetailsSections(pages, ['Address']);
+  await selectRadioOptionAndContinue(pages, c.OPTION_NO);
+  await selectRadioOptionAndContinue(pages, changeContactAddress ? c.OPTION_YES : c.OPTION_NO);
+
+  if (!changeContactAddress) {
+    return;
+  }
+
+  await pages.basePage.assertAccessibility();
+  await page.locator('#reason-contact-address-change').fill('Updating where my letters are sent');
+  await pages.basePage.clickContinueButton();
+
+  await pages.basePage.assertAccessibility();
+  await page.locator('#contact-address-full-name').fill(c.FULL_NAME);
+  await page.locator('#contact-address-line-1').fill(c.ADDRESS_LINE_1);
+  await page.locator('#contact-address-town-or-city').fill(c.TOWN_OR_CITY);
+  await page.locator('#contact-address-postcode').fill(c.POSTCODE);
+  await pages.basePage.clickContinueButton();
+}
 
 
 Given('I visit the streamlined asylum admin page', async ({ pages }) => {
@@ -18,9 +224,28 @@ When('I complete the SAA journey pertaining to {string}', async ({ pages }, scen
   switch (scenario.toLowerCase()) {
     case "t1: evidence submitted":
     case "t5: add a child as a dependant":
-    case "t6: remove a child as a dependant": {
+    case "t6: remove a child as a dependant":
+    case "t8: update personal details change your name and someone else name":
+    case "t9: update personal details change your date of birth":
+    case "t10: update personal details change your nationality":
+    case "t11: update personal details change your address":
+    case "t12: update personal details change your email address":
+    case "t13: update personal details change your phone number":
+    case "t14: update all personal details":
+    case "t15: update first and last personal details":
+    case "t16: update middle two personal details":
+    case "t17: update personal details-skip name changes and update nationality":
+    case "t18: update personal details-skip nationality changes and update email":
+    case "t19: update personal details-cancel no nationality changes":
+    case "t20: update personal details-change contact address without moving":
+    case "t21: update personal details-no address changes": {
       const isAddChild = scenario.toLowerCase() === "t5: add a child as a dependant";
       const isRemoveChild = scenario.toLowerCase() === "t6: remove a child as a dependant";
+      const personalDetailsSection = personalDetailsJourneys[scenario.toLowerCase()];
+      const combinedPersonalDetailsSections = combinedPersonalDetailsJourneys[scenario.toLowerCase()];
+      const nameNoChangesSections = nameNoChangesJourneys[scenario.toLowerCase()];
+      const nationalityNoChangesJourney = nationalityNoChangesJourneys[scenario.toLowerCase()];
+      const addressNoHomeChangeJourney = addressNoHomeChangeJourneys[scenario.toLowerCase()];
       await pages.whatYouNeedBeforeYouStartPage.completeWhatYouNeedBeforeYouStartPage();
       const applicationNumber = pages.aboutThePersonWhoMadeTheClaimPage.getGeneratedUniqueApplicationNumber();
       await pages.aboutThePersonWhoMadeTheClaimPage.completeAboutThePersonWhoMadeTheClaimPage(applicationNumber, c.DOB_1990);
@@ -33,7 +258,37 @@ When('I complete the SAA journey pertaining to {string}', async ({ pages }, scen
       await pages.claimantsMainLanguagePage.completeClaimantsMainLanguagePage(c.OPTION_ENGLISH);
       await pages.areYouCompletingTheFormForYouOrSomeoneElsePage.completeAreYouCompletingTheFormForYouOrSomeoneElsePage(c.OPTION_FOR_ME);
       await pages.whoAreYouPage.completeWhoAreYouPage(c.OPTION_I_AM_THE_PERSON);
-      await pages.doYouNeedToUpdatePersonalDetailsPage.completeDoYouNeedToUpdatePersonalDetailsPage(c.OPTION_NO);
+      await pages.doYouNeedToUpdatePersonalDetailsPage.completeDoYouNeedToUpdatePersonalDetailsPage(
+        personalDetailsSection || combinedPersonalDetailsSections || nameNoChangesSections ||
+          nationalityNoChangesJourney !== undefined || addressNoHomeChangeJourney !== undefined
+          ? c.OPTION_YES
+          : c.OPTION_NO
+      );
+      if (personalDetailsSection) {
+        await selectPersonalDetailsSections(pages, [personalDetailsSection]);
+        if (personalDetailsSection === 'Name') {
+          await completePersonalDetailsNameChangeJourney(pages);
+        } else {
+          await completePersonalDetailsJourney(pages, personalDetailsSection);
+        }
+        break;
+      }
+      if (combinedPersonalDetailsSections) {
+        await completeCombinedPersonalDetailsJourney(pages, combinedPersonalDetailsSections);
+        break;
+      }
+      if (nameNoChangesSections) {
+        await completeNameNoChangesJourney(pages, nameNoChangesSections);
+        break;
+      }
+      if (nationalityNoChangesJourney !== undefined) {
+        await completeNationalityNoChangesJourney(pages, nationalityNoChangesJourney);
+        break;
+      }
+      if (addressNoHomeChangeJourney !== undefined) {
+        await completeAddressNoHomeChangeJourney(pages, addressNoHomeChangeJourney);
+        break;
+      }
       await pages.doYouNeedToAddOrRemoveAChildOrPartnerAsADependantPage.completeDoYouNeedToAddOrRemoveAChildOrPartnerAsADependantPage(
         isAddChild || isRemoveChild ? c.OPTION_YES : c.OPTION_NO
       );
@@ -213,6 +468,14 @@ When('I complete the {string} page', async ({pages}, pageName: string) => {
 
 When('I choose not to add or remove a dependant', async ({ pages }) => {
   await pages.doYouNeedToAddOrRemoveAChildOrPartnerAsADependantPage.completeDoYouNeedToAddOrRemoveAChildOrPartnerAsADependantPage(c.OPTION_NO);
+});
+
+When('I choose to update personal details', async ({ pages }) => {
+  await selectRadioOptionAndContinue(pages, c.OPTION_YES);
+});
+
+When('I select the {string} personal details section', async ({ pages }, section: string) => {
+  await selectPersonalDetailsSections(pages, [section]);
 });
 
 When('I complete the {string} page with {string} and {string}', async ({ pages }, pageName: string, givenName: string, familyName: string) => {
