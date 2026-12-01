@@ -89,18 +89,6 @@ github_app_token_secrets_hof: &github_app_token_secrets_hof
   GITHUB_APP_INSTALLATION_ID:
     from_secret: HOF_GH_APP_INSTALL_ID
 
-clone_repos_step: &clone_repos_step
-  image: alpine/git
-  volumes:
-    - name: dockersock
-      path: /root/.dockersock
-  commands:
-    - test -s "$CLONE_TOKEN_FILE" || (echo "$CLONE_TOKEN_MISSING_MESSAGE" && exit 1)
-    - export GITHUB_TOKEN="$(cat "$CLONE_TOKEN_FILE")"
-    - git clone --depth 1 --filter=blob:none --sparse https://x-access-token:$${GITHUB_TOKEN}@github.com/UKHomeOfficeForms/hof-services-config.git
-    - git -C hof-services-config sparse-checkout set "$${HOF_CONFIG#hof-services-config/}" infrastructure
-    - rm -f "$CLONE_TOKEN_FILE"
-
 steps:
   - name: generate_github_app_token_for_clone
     <<: *github_app_token_step
@@ -113,10 +101,14 @@ steps:
       event: [push, pull_request]
 
   - name: clone_repos
-    <<: *clone_repos_step
+    image: alpine/git
+    volumes:
+      - name: dockersock
+        path: /root/.dockersock
+    commands:
+      - sh bin/clone_config_repo.sh
     environment:
       CLONE_TOKEN_FILE: /root/.dockersock/github_app_token_for_clone.txt
-      CLONE_TOKEN_MISSING_MESSAGE: Missing GitHub App token file for clone step.
     when:
       branch:
         <<: *include_default_and_feature_branches
@@ -431,22 +423,31 @@ steps:
       target: PROD
       event: promote
 
+  - name: generate_github_app_token_for_clone_prod
+    <<: *github_app_token_step
+    environment:
+      <<: *github_app_token_secrets_hof
+      OUTPUT_TOKEN_FILE: /root/.dockersock/github_app_token_for_clone_prod.txt
+    when:
+      target: PROD
+      event: promote
+    depends_on:
+      - sanity_check_build_prod
+
   - name: clone_repos_prod
     image: alpine/git
     volumes:
       - name: dockersock
         path: /root/.dockersock
     commands:
-    - test -s "$CLONE_TOKEN_FILE" || (echo "$CLONE_TOKEN_MISSING_MESSAGE" && exit 1)
-    - export GITHUB_TOKEN="$(cat "$CLONE_TOKEN_FILE")"
-    - git clone --depth 1 --filter=blob:none --sparse https://x-access-token:$${GITHUB_TOKEN}@github.com/UKHomeOfficeForms/hof-services-config.git
-    - git -C hof-services-config sparse-checkout set "$${HOF_CONFIG#hof-services-config/}" infrastructure
-    - rm -f "$CLONE_TOKEN_FILE"
+      - sh bin/clone_config_repo.sh
+    environment:
+      CLONE_TOKEN_FILE: /root/.dockersock/github_app_token_for_clone_prod.txt
     when:
       target: PROD
       event: promote
     depends_on:
-      - sanity_check_build_prod
+      - generate_github_app_token_for_clone_prod
 
   # Deploy to Production environment
   - name: deploy_to_prod
@@ -497,14 +498,14 @@ steps:
       - name: dockersock
         path: /root/.dockersock
     commands:
-    - test -s "$CLONE_TOKEN_FILE" || (echo "$CLONE_TOKEN_MISSING_MESSAGE" && exit 1)
-    - export GITHUB_TOKEN="$(cat "$CLONE_TOKEN_FILE")"
-    - git clone --depth 1 --filter=blob:none --sparse https://x-access-token:$${GITHUB_TOKEN}@github.com/UKHomeOfficeForms/hof-services-config.git
-    - git -C hof-services-config sparse-checkout set "$${HOF_CONFIG#hof-services-config/}" infrastructure
-    - rm -f "$CLONE_TOKEN_FILE"
+      - sh bin/clone_config_repo.sh
+    environment:
+      CLONE_TOKEN_FILE: /root/.dockersock/github_app_token_for_clone_cron.txt
     when:
       cron: security_scans
       event: cron
+    depends_on:
+      - generate_github_app_token_for_clone_cron
 
   - name: cron_build_image
     pull: if-not-exists
