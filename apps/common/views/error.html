@@ -1,0 +1,18 @@
+{{<layout}}
+    {{$journeyHeader}}
+        {{#t}}journey.header{{/t}}
+    {{/journeyHeader}}
+    {{$propositionHeader}}
+        {{> partials-navigation}}
+    {{/propositionHeader}}
+    {{$header}}
+        {{#t}}errors.default.title{{/t}}
+    {{/header}}
+    {{$content}}
+        <h1 class="govuk-heading-l">{{#t}}errors.default.title{{/t}}</h1>
+        {{#markdown}}error{{/markdown}}
+        {{#showStack}}
+            <pre>{{error.stack}}</pre>
+        {{/showStack}}
+    {{/content}}
+{{/layout}}
