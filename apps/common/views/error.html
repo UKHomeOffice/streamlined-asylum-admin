@@ -11,10 +11,8 @@
     {{$content}}
         <h1 class="govuk-heading-l">{{#t}}pages.problem-with-service.header{{/t}}</h1>
         {{#markdown}}error{{/markdown}}
-        {{#showErrorDetails}}
-            {{#showStack}}
-                <pre>{{error.stack}}</pre>
-            {{/showStack}}
-        {{/showErrorDetails}}
+        {{#showStack}}
+            <pre>{{error.stack}}</pre>
+        {{/showStack}}
     {{/content}}
 {{/layout}}

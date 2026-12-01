@@ -107,7 +107,6 @@ Create a `.env` file in the root directory. Do not commit it. Values for shared 
 |---|---|
 | `ALLOW_SKIP` / `SKIP_EMAIL` | Skip email verification. See [Skip email verification](#skip-email-verification). |
 | `SERVICE_UNAVAILABLE` | Set to `true` to pause the service. See [Pausing the service](#pausing-the-service). |
-| `SHOW_ERROR_DETAILS` | Set to `true` locally, with `NODE_ENV=development`, to show error stack traces on error pages. Leave unset in deployed environments. |
 | `FEEDBACK_URL` | URL for the feedback link in the phase banner. |
 | `DISALLOW_INDEXING` | Set to `true` to serve a `robots.txt` that blocks search engines. |
 | `GA_4_TAG` / `GTM_TAG` | Google Analytics and Tag Manager IDs. |
@@ -159,10 +158,7 @@ HOF shows a warning dialog 5 minutes before the session expires, and redirects t
 
 ### Error details
 
-Error stack traces are only shown when both conditions are met:
-
-- `NODE_ENV=development`
-- `SHOW_ERROR_DETAILS=true`
+HOF shows error stack traces on error pages when `NODE_ENV=development`. HOF also treats an unset `NODE_ENV` as development. Set `NODE_ENV=production` to hide them.
 
 Errors are always written to the application logs.
 
