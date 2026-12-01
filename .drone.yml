@@ -89,18 +89,6 @@ github_app_token_secrets_hof: &github_app_token_secrets_hof
   GITHUB_APP_INSTALLATION_ID:
     from_secret: HOF_GH_APP_INSTALL_ID
 
-clone_repos_step: &clone_repos_step
-  image: alpine/git
-  volumes:
-    - name: dockersock
-      path: /root/.dockersock
-  commands:
-    - test -s "$CLONE_TOKEN_FILE" || (echo "$CLONE_TOKEN_MISSING_MESSAGE" && exit 1)
-    - export GITHUB_TOKEN="$(cat "$CLONE_TOKEN_FILE")"
-    - git clone --depth 1 --filter=blob:none --sparse https://x-access-token:$${GITHUB_TOKEN}@github.com/UKHomeOfficeForms/hof-services-config.git
-    - git -C hof-services-config sparse-checkout set "$${HOF_CONFIG#hof-services-config/}" infrastructure
-    - rm -f "$CLONE_TOKEN_FILE"
-
 steps:
   - name: generate_github_app_token_for_clone
     <<: *github_app_token_step
@@ -113,10 +101,14 @@ steps:
       event: [push, pull_request]
 
   - name: clone_repos
-    <<: *clone_repos_step
+    image: alpine/git
+    volumes:
+      - name: dockersock
+        path: /root/.dockersock
+    commands:
+      - sh bin/clone_config_repo.sh
     environment:
       CLONE_TOKEN_FILE: /root/.dockersock/github_app_token_for_clone.txt
-      CLONE_TOKEN_MISSING_MESSAGE: Missing GitHub App token file for clone step.
     when:
       branch:
         <<: *include_default_and_feature_branches
@@ -431,22 +423,31 @@ steps:
       target: PROD
       event: promote
 
-  - name: clone_repos_prod
-    pull: if-not-exists
-    image: alpine/git
+  - name: generate_github_app_token_for_clone_prod
+    <<: *github_app_token_step
     environment:
-      DRONE_GIT_USERNAME:
-        from_secret: DRONE_GIT_USERNAME
-      DRONE_GIT_TOKEN:
-        from_secret: DRONE_GIT_TOKEN
-    commands:
-      - git clone https://$${DRONE_GIT_USERNAME}:$${DRONE_GIT_TOKEN}@github.com/UKHomeOfficeForms/hof-services-config.git
-      - find hof-services-config/* | grep -v $HOF_CONFIG | grep -v 'infrastructure' | xargs rm -rf
+      <<: *github_app_token_secrets_hof
+      OUTPUT_TOKEN_FILE: /root/.dockersock/github_app_token_for_clone_prod.txt
     when:
       target: PROD
       event: promote
     depends_on:
       - sanity_check_build_prod
+
+  - name: clone_repos_prod
+    image: alpine/git
+    volumes:
+      - name: dockersock
+        path: /root/.dockersock
+    commands:
+      - sh bin/clone_config_repo.sh
+    environment:
+      CLONE_TOKEN_FILE: /root/.dockersock/github_app_token_for_clone_prod.txt
+    when:
+      target: PROD
+      event: promote
+    depends_on:
+      - generate_github_app_token_for_clone_prod
 
   # Deploy to Production environment
   - name: deploy_to_prod
@@ -492,19 +493,19 @@ steps:
 
   # CRON job steps that runs security scans using Trivy
   - name: cron_clone_repos
-    pull: if-not-exists
     image: alpine/git
-    environment:
-      DRONE_GIT_USERNAME:
-        from_secret: DRONE_GIT_USERNAME
-      DRONE_GIT_TOKEN:
-        from_secret: DRONE_GIT_TOKEN
+    volumes:
+      - name: dockersock
+        path: /root/.dockersock
     commands:
-      - git clone https://$${DRONE_GIT_USERNAME}:$${DRONE_GIT_TOKEN}@github.com/UKHomeOfficeForms/hof-services-config.git
-      - find hof-services-config/* | grep -v $HOF_CONFIG | grep -v 'infrastructure' | xargs rm -rf
+      - sh bin/clone_config_repo.sh
+    environment:
+      CLONE_TOKEN_FILE: /root/.dockersock/github_app_token_for_clone_cron.txt
     when:
       cron: security_scans
       event: cron
+    depends_on:
+      - generate_github_app_token_for_clone_cron
 
   - name: cron_build_image
     pull: if-not-exists
