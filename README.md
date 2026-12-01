@@ -158,7 +158,7 @@ HOF shows a warning dialog 5 minutes before the session expires, and redirects t
 
 ### Error details
 
-HOF shows error stack traces on error pages when `NODE_ENV=development`. HOF also treats an unset `NODE_ENV` as development. Set `NODE_ENV=production` to hide them.
+HOF shows error stack traces on error pages when `NODE_ENV=development`. If `NODE_ENV` is unset, HOF also treats it as development, even though `config.js` defaults to `production`. That `config.js` default only affects this app's logging. Set `NODE_ENV=production` to hide stack traces.
 
 Errors are always written to the application logs.
 
@@ -175,24 +175,20 @@ To let the custom error and service unavailable pages through, nginx is configur
 
 This is set in the nginx settings in `hof-services-config`. If you see a generic "Sorry, something went wrong" page with Back and Start again buttons, it was produced by nginx, not this application.
 
-To check what the application itself returns in a deployed environment, port-forward to a pod and bypass nginx:
+To check what the application returns in a deployed environment, port-forward to the `saa` container's port (`8080`). This bypasses the nginx sidecar, which listens on `10443`:
 
 ```bash
-kubectl --context=<context> --namespace=<namespace> port-forward pod/<pod-name> 18080:8080
+kubectl --context=<context> --namespace=<namespace> get pods
+kubectl --context=<context> --namespace=<namespace> port-forward pod/<saa-pod-name> 18080:8080
 ```
 
-Then visit `http://localhost:18080`.
+Leave the command running, then visit http://localhost:18080 in your browser. This connects to the deployed pod, not a local instance. Press Ctrl+C to stop the port-forward.
 
 ## Pausing the service
 
 Set `SERVICE_UNAVAILABLE` to `true` to pause the service. All requests are redirected to `/service-unavailable`. Set it back to `false` to restore access.
 
-The value is set in `hof-services-config`. Changes should normally be made by raising a PR. For a temporary change, the live ConfigMap can be edited and the deployment restarted. Pods only pick up new environment values after a restart:
-
-```bash
-kubectl --context=<context> --namespace=<namespace> rollout restart deployment/saa
-kubectl --context=<context> --namespace=<namespace> rollout status deployment/saa
-```
+The value is set in `hof-services-config` and is changed by raising a PR. Follow the team's runbook for pausing the service, including the approvals required.
 
 Pausing affects all users in that environment. Live ConfigMap changes may be overwritten by the next deployment.
 

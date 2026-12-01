@@ -1,5 +1,8 @@
 {
   "session": {
     "title": "Your session has ended"
+  },
+  "default": {
+    "title": "Sorry, there is a problem with the service"
   }
 }

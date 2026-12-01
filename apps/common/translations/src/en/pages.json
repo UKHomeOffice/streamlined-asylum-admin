@@ -22,8 +22,5 @@
   },
   "session-ended": {
     "header": "Your session has ended"
-  },
-  "problem-with-service": {
-    "header": "Sorry, there is a problem with the service"
   }
 }

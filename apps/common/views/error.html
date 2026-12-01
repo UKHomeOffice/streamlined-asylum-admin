@@ -6,10 +6,10 @@
         {{> partials-navigation}}
     {{/propositionHeader}}
     {{$header}}
-        {{#t}}pages.problem-with-service.header{{/t}}
+        {{#t}}errors.default.title{{/t}}
     {{/header}}
     {{$content}}
-        <h1 class="govuk-heading-l">{{#t}}pages.problem-with-service.header{{/t}}</h1>
+        <h1 class="govuk-heading-l">{{#t}}errors.default.title{{/t}}</h1>
         {{#markdown}}error{{/markdown}}
         {{#showStack}}
             <pre>{{error.stack}}</pre>
