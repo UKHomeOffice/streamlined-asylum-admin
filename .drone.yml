@@ -432,16 +432,16 @@ steps:
       event: promote
 
   - name: clone_repos_prod
-    pull: if-not-exists
     image: alpine/git
-    environment:
-      DRONE_GIT_USERNAME:
-        from_secret: DRONE_GIT_USERNAME
-      DRONE_GIT_TOKEN:
-        from_secret: DRONE_GIT_TOKEN
+    volumes:
+      - name: dockersock
+        path: /root/.dockersock
     commands:
-      - git clone https://$${DRONE_GIT_USERNAME}:$${DRONE_GIT_TOKEN}@github.com/UKHomeOfficeForms/hof-services-config.git
-      - find hof-services-config/* | grep -v $HOF_CONFIG | grep -v 'infrastructure' | xargs rm -rf
+    - test -s "$CLONE_TOKEN_FILE" || (echo "$CLONE_TOKEN_MISSING_MESSAGE" && exit 1)
+    - export GITHUB_TOKEN="$(cat "$CLONE_TOKEN_FILE")"
+    - git clone --depth 1 --filter=blob:none --sparse https://x-access-token:$${GITHUB_TOKEN}@github.com/UKHomeOfficeForms/hof-services-config.git
+    - git -C hof-services-config sparse-checkout set "$${HOF_CONFIG#hof-services-config/}" infrastructure
+    - rm -f "$CLONE_TOKEN_FILE"
     when:
       target: PROD
       event: promote
@@ -492,16 +492,16 @@ steps:
 
   # CRON job steps that runs security scans using Trivy
   - name: cron_clone_repos
-    pull: if-not-exists
     image: alpine/git
-    environment:
-      DRONE_GIT_USERNAME:
-        from_secret: DRONE_GIT_USERNAME
-      DRONE_GIT_TOKEN:
-        from_secret: DRONE_GIT_TOKEN
+    volumes:
+      - name: dockersock
+        path: /root/.dockersock
     commands:
-      - git clone https://$${DRONE_GIT_USERNAME}:$${DRONE_GIT_TOKEN}@github.com/UKHomeOfficeForms/hof-services-config.git
-      - find hof-services-config/* | grep -v $HOF_CONFIG | grep -v 'infrastructure' | xargs rm -rf
+    - test -s "$CLONE_TOKEN_FILE" || (echo "$CLONE_TOKEN_MISSING_MESSAGE" && exit 1)
+    - export GITHUB_TOKEN="$(cat "$CLONE_TOKEN_FILE")"
+    - git clone --depth 1 --filter=blob:none --sparse https://x-access-token:$${GITHUB_TOKEN}@github.com/UKHomeOfficeForms/hof-services-config.git
+    - git -C hof-services-config sparse-checkout set "$${HOF_CONFIG#hof-services-config/}" infrastructure
+    - rm -f "$CLONE_TOKEN_FILE"
     when:
       cron: security_scans
       event: cron
