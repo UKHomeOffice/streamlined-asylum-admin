@@ -4,10 +4,12 @@
     {{/header}}
     {{$content}}
         <h1 class="govuk-heading-l">{{#t}}errors.cookies-required.title{{/t}}</h1>
-        <p>{{{content.message}}}</p>
+        <p>{{#t}}errors.cookies-required.message{{/t}}</p>
         <a href="" class="govuk-button">{{#t}}buttons.try-again{{/t}}</a>
-        {{#showStack}}
-            <pre>{{error.stack}}</pre>
-        {{/showStack}}
+        {{#showErrorDetails}}
+            {{#showStack}}
+                <pre>{{error.stack}}</pre>
+            {{/showStack}}
+        {{/showErrorDetails}}
     {{/content}}
 {{/error}}

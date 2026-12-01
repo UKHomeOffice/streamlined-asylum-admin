@@ -18,6 +18,7 @@ const app = hof(settings);
 
 app.use((req, res, next) => {
   res.locals.htmlLang = 'en';
+  res.locals.showErrorDetails = config.showErrorDetails;
   next();
 });
 

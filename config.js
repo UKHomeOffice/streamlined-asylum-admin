@@ -5,6 +5,8 @@ const fileUploadConfig = require('./assets/js/file-upload-config');
 
 module.exports = {
   env: env,
+  // Opt in to error traces locally; leave unset in deployed environments.
+  showErrorDetails: process.env.SHOW_ERROR_DETAILS === 'true',
   dateLocales: 'en-GB',
   dateFormat: {
     day: '2-digit',
