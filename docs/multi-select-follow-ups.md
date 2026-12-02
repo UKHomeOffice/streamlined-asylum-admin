@@ -361,7 +361,9 @@ A section start's Back link goes to the route that sent the user there: the entr
 
 ### No-changes page
 
-The no-changes page cannot be accessed unless a section is awaiting a no-changes decision. A direct or stale request redirects to the page's normal next step.
+The no-changes page cannot be accessed unless a section is awaiting a no-changes decision. Otherwise, a direct or stale request redirects to the stored `noChangesNextRoute`, falling back to `entryPoint`. The page's HOF `next` is not used.
+
+`noChangesNextRoute` is set when the user confirms no changes, and points to the next incomplete section or the exit point. Normal exit and edit-return handling still applies to the redirect. In SAA, a direct request returns to `/changes-to-contact-details`.
 
 Choosing continue:
 
@@ -541,7 +543,7 @@ For changes, cover the affected scenarios:
 | Section order is wrong | Section `order`, then option `order` |
 | Shared page appears twice | Shared sections use the same `id` |
 | Old answer still appears | Field is missing from `fieldsToUnset`; aggregate field is missing |
-| No-changes page redirects away | No section is awaiting a no-changes decision |
+| No-changes page redirects away | No section is awaiting a no-changes decision. The redirect goes to `noChangesNextRoute`, or `entryPoint` if none is stored |
 | Wrong no-changes heading | `noChanges.header` translation key |
 | Edit returns to the wrong page | `edit-return-path`, `editReturnUrl` and `continueOnEdit` |
 | Back link is wrong | `sectionStartBackLinks`, `lastCompletionRoute` and pruned inactive routes |
