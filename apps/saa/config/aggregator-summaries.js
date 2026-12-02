@@ -20,7 +20,7 @@ module.exports = {
     dateFields: ['date-of-birth-person-who-died'],
     combineFields: {
       'given-name-person-who-died': ['family-name-person-who-died']
-    }, 
+    },
     addIncrement: true
   },
   someoneelsenewdob: {
