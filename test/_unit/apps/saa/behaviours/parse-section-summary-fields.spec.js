@@ -523,14 +523,14 @@ describe('parse section summary fields behaviour', () => {
           'Remove a child or partner as a dependant 2'
         ].map(parsed => ({
           field: 'add-remove-child-partner',
-          parsed, parsed,
+          parsed: parsed,
           isAggregatorTitle: true,
           aggregatorTitleChangeLink:
                 '/changes/check-your-answers-add-child-partner'
         })
         )
-      );}
-    ),
+      );
+    });
 
     test('shows the same formatted answers as the item card, without their own Change links', () => {
       const [item] = formatAggregateForSummary(
@@ -555,30 +555,29 @@ describe('parse section summary fields behaviour', () => {
       ]);
     });
 
-      test.each([[undefined], [{ aggregatedValues: [] }]])(
-        'returns null when there are no items (%p)',
-        aggregate => {
-          expect(
-            formatAggregateForSummary(aggregate, req, childPartnerSummary)
-          ).toBeNull();
-        }
+    test.each([[undefined], [{ aggregatedValues: [] }]])(
+      'returns null when there are no items (%p)',
+      aggregate => {
+        expect(
+          formatAggregateForSummary(aggregate, req, childPartnerSummary)
+        ).toBeNull();
+      }
+    );
+
+    test('does not change the saved items', () => {
+      const saved = createItem('add-child-partner');
+
+      formatAggregateForSummary(
+        { aggregatedValues: [saved] },
+        req,
+        childPartnerSummary
       );
 
-      test('does not change the saved items', () => {
-        const saved = createItem('add-child-partner');
-
-        formatAggregateForSummary(
-          { aggregatedValues: [saved] },
-          req,
-          childPartnerSummary
-        );
-
-        expect(saved.fields[0]).toEqual({
-          field: 'add-remove-child-partner',
-          value: 'add-child-partner',
-          parsed: 'add-child-partner'
+      expect(saved.fields[0]).toEqual({
+        field: 'add-remove-child-partner',
+        value: 'add-child-partner',
+        parsed: 'add-child-partner'
       });
     });
   });
 });
-
