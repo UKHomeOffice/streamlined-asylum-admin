@@ -172,7 +172,7 @@ In edit mode, the first newly added section takes priority. This lets a user add
 When another wired route posts, the behaviour checks, in this order:
 
 1. Whether a `noChanges` rule matches.
-2. Whether a completed section should reopen.
+2. Whether a completed section should reopen. This only happens when the posted route is one of its completion routes and no boundary on that route completes it.
 3. Whether the route completes one or more active sections.
 
 If none applies, the step's normal HOF `next` or `forks` decide the next page.
@@ -181,7 +181,7 @@ If none applies, the step's normal HOF `next` or `forks` decide the next page.
 
 When all active sections are complete, the user moves to `exitPoint`.
 
-In edit mode, the exit is replaced by `editReturnUrl(req)`, falling back to `/confirm`.
+The exit is replaced by a summary return when the request is in edit mode or `editReturnUrl(req)` returns a value. See [Edit mode](#edit-mode).
 
 ## Configuration reference
 
@@ -197,7 +197,7 @@ In edit mode, the exit is replaced by `editReturnUrl(req)`, falling back to `/co
 | `deselectOn` | No | Clears every configured option when a parent-page condition matches |
 | `noChangesPoint` | No | Shared page where users confirm or cancel a no-changes outcome |
 | `onNoneSelected` | No | Callback when continuing from no changes removes the final selected option |
-| `editReturnUrl` | No | Function returning the edit-mode return URL when the exit point is reached |
+| `editReturnUrl` | No | Function returning the summary URL to use instead of the exit point. A truthy value applies with or without edit mode |
 
 ### Option properties
 
@@ -228,7 +228,7 @@ The behaviour can derive a section from legacy `routes` or `steps` on an option.
 |---|---|---|
 | `route` | Yes | Route whose POST can complete the section |
 | `condition` | No | Condition that must match for completion |
-| `reopenOnChange` | No | Field whose change reopens a completed section at this boundary |
+| `reopenOnChange` | No | Restricts reopening at this route to posts where this field changed. Does not trigger reopening by itself: the section only reopens if no completion boundary on the route matches |
 
 ### Conditions
 
@@ -345,9 +345,12 @@ When the current route has `action=edit`:
 
 - section routes receive the `/edit` suffix
 - the exit point is not given an `/edit` suffix
-- reaching the exit redirects to `editReturnUrl(req)`, falling back to `/confirm`
 
-SAA uses the `edit-return-path` session field, set by `EditRouteStart`, as `editReturnUrl`.
+Reaching the exit redirects to `editReturnUrl(req)` when it returns a value, even without `action=edit`. Otherwise, edit mode falls back to `/confirm`, and normal journeys go to `exitPoint`. Incomplete selected sections are still completed before returning.
+
+SAA uses the `edit-return-path` session field as `editReturnUrl`. `EditRouteStart` sets it whenever `/confirm` or `/information-given` is loaded, so a journey continued from either summary returns there without an `/edit` URL.
+
+In SAA, `RequireSelectedSection` overrides a summary return. If no top-level section remains selected, for example after confirming no changes for the last option, the user goes to `/something-else` instead.
 
 ### Back links
 
@@ -480,7 +483,7 @@ Use a conditional object when completion depends on an answer:
 }
 ```
 
-Use `reopenOnChange` only when changing a specific answer at a completion boundary must make the section incomplete again.
+Use `reopenOnChange` only when changing a specific answer at a completion boundary must make the section incomplete again. The boundary must be conditional, and its condition must stop matching when that answer changes; an unconditional boundary always completes the section, so it can never reopen it.
 
 ### Change edit behaviour
 
