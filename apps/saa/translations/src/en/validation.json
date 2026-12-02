@@ -208,6 +208,7 @@
   },
   "helper-email-address": {
     "required": "You must enter your email address",
+    "maxlength": "Email address  must be between 1 and 255 characters",
     "email": "Enter a valid email address"
   },
   "old-email-address": {

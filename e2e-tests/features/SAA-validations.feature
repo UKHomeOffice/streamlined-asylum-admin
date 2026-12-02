@@ -7,7 +7,20 @@ Feature: Supporting evidence validations
 # About the person who made the claim
 # Has there been a decision on the asylum claim?
 
-  Scenario Outline: Test-1 Validate the above pages
+  Scenario: Validate claimant application number and date of birth
+    Given I visit the streamlined asylum admin page
+    When I choose to navigate to "About the person who made the claim" page
+    And I submit claimant application number "123" and date of birth "01/01/1990"
+    Then I should see "There is a problem" error message displayed
+    And I should see "Unique application number must have between 16 and 20 numbers, like 1234-5678-9101-1121" error summary
+    When I submit claimant application number "1234567890123456" and date of birth "01/01/2100"
+    Then I should see "There is a problem" error message displayed
+    And I should see "Date of birth must be in the past" error summary
+    When I submit claimant application number "1234567890123456" and date of birth "01/01/1900"
+    Then I should see "There is a problem" error message displayed
+    And I should see "Enter a date after 01 01 1900" error summary
+
+  Scenario: Test-1 Validate the above pages
     Given I visit the streamlined asylum admin page
     When I choose to navigate to "About the person who made the claim" page
     And I select continue
@@ -37,6 +50,12 @@ Feature: Supporting evidence validations
     When I complete the "Claimant's name" page with "3333" and "eee44455"
     Then I should see "There is a problem" error message displayed
     And I should see "Given name must not contain numbers¬Family name must not contain numbers" error summary
+    When I complete the "Claimant's name" page with "https://example.com" and "https://example.com"
+    Then I should see "There is a problem" error message displayed
+    And I should see "Given name must not contain a URL¬Family name must not contain a URL" error summary
+    When I submit claimant names exceeding 255 characters
+    Then I should see "There is a problem" error message displayed
+    And I should see "Given name must be between 1 and 255 characters¬Family name must be between 1 and 255 characters" error summary
     When I complete the "Claimant's name" page with "TEST" and ""
     Then I should see "There is a problem" error message displayed
     And I should see "Enter their family name" error summary
@@ -169,3 +188,36 @@ Feature: Supporting evidence validations
       | Email address | Enter your old email address¬Enter your new email address¬Confirm your new email address |
       | Phone number  | Select if it is your own phone number               |
 
+    # below scenarios are for validation pages in authentication journeys
+  Scenario: Validate answers when helping someone with their claim
+    Given I visit the streamlined asylum admin page
+    When I navigate to the person completing the form page
+    And I choose "Someone else" for the person completing the form
+    And I select continue
+    Then I should see "There is a problem" error message displayed
+    And I should see "You must select your relationship" error summary
+    When I choose "Someone helping them" as my relationship to the claimant
+    And I select continue
+    Then I should see "There is a problem" error message displayed
+    And I should see "You must select how you are helping" error summary
+    When I choose "Family member or friend" as how I am helping
+    And I select continue
+    Then I should see "There is a problem" error message displayed
+    And I should see "Enter your given name¬Enter your family name¬You must enter an organisation¬You must enter your email address" error summary
+    When I submit helper details with "numbers" values
+    Then I should see "There is a problem" error message displayed
+    And I should see "Given name must not contain numbers¬Family name must not contain numbers" error summary
+    When I submit helper details with "URLs" values
+    Then I should see "There is a problem" error message displayed
+    And I should see "Given name must not contain a URL¬Family name must not contain a URL¬Organisation must not contain a URL" error summary
+    When I submit helper details with "too long" values
+    Then I should see "There is a problem" error message displayed
+    And I should see "Given name must be between 1 and 255 characters¬Family name must be between 1 and 255 characters¬Organisation must be between 1 and 255 characters" error summary
+    When I submit helper details with "invalid email" values
+    Then I should see "There is a problem" error message displayed
+    And I should see "Enter a valid email address" error summary
+    When I submit helper details with "long email" values
+    Then I should see "There is a problem" error message displayed
+    And I should see "Email address  must be between 1 and 255 characters" error summary
+    When I submit helper details with "valid" values
+    Then I should be on "Completing the form for someone else" page
