@@ -324,7 +324,7 @@ module.exports = {
   },
   'helper-email-address': {
     mixin: 'input-text',
-    validate: ['required', { type: 'maxlength', arguments: 255 }, 'email'],
+    validate: ['required', 'email'],
     labelClassName: 'govuk-label--s'
   },
   'old-email-address': {
