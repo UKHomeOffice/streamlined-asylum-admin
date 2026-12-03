@@ -116,6 +116,29 @@ steps:
     depends_on:
       - generate_github_app_token_for_clone
 
+  # Trivy Security Scannner for scanning OS related vulnerabilities in Base image of Dockerfile
+  - name: scan_base_image_os
+    pull: always
+    image: 340268328991.dkr.ecr.eu-west-2.amazonaws.com/acp/trivy/client:latest
+    resources:
+      limits:
+        cpu: 1000
+        memory: 1024Mi
+    environment:
+      IMAGE_NAME: *node_image_name
+      SERVICE_URL: https://acp-trivy-helm.acp-trivy.svc.cluster.local:443
+      SEVERITY: HIGH,CRITICAL --pkg-types os,library --dependency-tree
+      FAIL_ON_DETECTION: true
+      IGNORE_UNFIXED: false
+      ALLOW_CVE_LIST_FILE: hof-services-config/infrastructure/trivy/.trivyignore.yaml
+    volumes:
+      - name: dockersock
+        path: /root/.dockersock
+    when:
+      event: [push, pull_request]
+    depends_on:
+      - clone_repos
+
   - name: setup
     <<: *node_image
     environment:
@@ -127,7 +150,7 @@ steps:
         <<: *include_default_and_feature_branches
       event: [push, pull_request]
     depends_on:
-      - clone_repos
+      - scan_base_image_os
 
   - name: linting
     <<: *linting
@@ -173,8 +196,9 @@ steps:
       event: [push, pull_request]
     depends_on:
       - sonar_scanner
+      - scan_base_image_os
 
-  # Trivy Security Scanner for the built image: OS packages (incl. base image) and nodejs packages
+  # Trivy Security Scannner for scanning nodejs packages in Yarn
   - name: scan_node_packages
     pull: always
     image: 340268328991.dkr.ecr.eu-west-2.amazonaws.com/acp/trivy/client:latest
@@ -518,6 +542,21 @@ steps:
     depends_on:
       - cron_build_image
 
+  - name: cron_trivy_scan_image_os
+    image: 340268328991.dkr.ecr.eu-west-2.amazonaws.com/acp/trivy/client:latest
+    pull: always
+    environment:
+        IMAGE_NAME: *node_image_name
+        SEVERITY: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL --pkg-types os,library --dependency-tree
+        FAIL_ON_DETECTION: true
+        IGNORE_UNFIXED: false
+        ALLOW_CVE_LIST_FILE: hof-services-config/infrastructure/trivy/.trivyignore.yaml
+    when:
+      cron: security_scans
+      event: cron
+    depends_on:
+      - cron_clone_repos
+
   # Slack notification upon a CRON job fail
   - name: cron_notify_slack_tear_down_pr_envs
     pull: if-not-exists
@@ -565,6 +604,7 @@ steps:
       status:
         - failure
     depends_on:
+      - cron_trivy_scan_image_os
       - cron_trivy_scan_node_packages
 
   # CRON job step that runs nightly Playwright E2E tests against a fixed environment
