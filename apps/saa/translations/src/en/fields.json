@@ -176,7 +176,8 @@
     }
   },
   "reason-someone-else-nationality-change": {
-    "label": "Why are you changing someone else’s nationality?"
+    "label": "Why are you changing someone else’s nationality?",
+    "summary-label": "Why are you changing their nationality?"
   },
   "documents-someone-else-new-name": {
     "summary-label": "Files uploaded"

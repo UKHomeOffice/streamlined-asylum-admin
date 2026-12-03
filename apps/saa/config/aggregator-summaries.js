@@ -8,7 +8,8 @@ module.exports = {
     dateFields: ['child-partner-date-of-birth'],
     combineFields: {
       'child-partner-given-name': ['child-partner-family-name']
-    }
+    },
+    addIncrement: true
   },
   reportadeath: {
     route: '/check-your-answers-death',
@@ -19,7 +20,8 @@ module.exports = {
     dateFields: ['date-of-birth-person-who-died'],
     combineFields: {
       'given-name-person-who-died': ['family-name-person-who-died']
-    }
+    },
+    addIncrement: true
   },
   someoneelsenewdob: {
     route: '/check-your-answers-someone-else-date-of-birth',

@@ -518,13 +518,17 @@ describe('parse section summary fields behaviour', () => {
       ).aggregatedValues.map(item => item.fields[0]);
 
       expect(titles).toEqual(
-        ['Add', 'Remove'].map(action => ({
+        [
+          'Add a child or partner as a dependant',
+          'Remove a child or partner as a dependant 2'
+        ].map(parsed => ({
           field: 'add-remove-child-partner',
-          parsed: `${action} a child or partner as a dependant`,
+          parsed: parsed,
           isAggregatorTitle: true,
           aggregatorTitleChangeLink:
-            '/changes/check-your-answers-add-child-partner'
-        }))
+                '/changes/check-your-answers-add-child-partner'
+        })
+        )
       );
     });
 

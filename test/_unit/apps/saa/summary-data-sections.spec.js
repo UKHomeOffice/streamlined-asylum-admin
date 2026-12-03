@@ -89,7 +89,7 @@ describe('summary data sections', () => {
       'title: Add a child or partner as a dependant (/changes/check-your-answers-add-child-partner)',
       'Their name: Sam Smith',
       'divider',
-      'title: Remove a child or partner as a dependant (/changes/check-your-answers-add-child-partner)',
+      'title: Remove a child or partner as a dependant 2 (/changes/check-your-answers-add-child-partner)',
       'Their name: Sam Smith'
     ]);
 
@@ -543,7 +543,7 @@ describe('nationality rows on final summary pages', () => {
       );
       req.path = route;
       const row = new SummaryPage().getRowsForSummarySections(req)
-        .find(section => section.section === 'Nationality');
+        .find(section => section.section === "Change someone else's nationality");
       expect(row).toBeDefined();
       const titles = row.fields.filter(field => field.isAggregatorTitle);
       expect(titles.map(field => field.value)).toEqual([
@@ -579,7 +579,7 @@ describe('nationality rows on final summary pages', () => {
         'utf8'
       ));
       const html = template.render(row);
-      expect(html).toContain('Nationality');
+      expect(html).toContain('Change someone else&#39;s nationality' );
       expect(html.match(/<a /g)).toHaveLength(3);
       expect(html).toContain('Change someone else&#39;s nationality 2');
     }
@@ -595,7 +595,7 @@ describe('nationality rows on final summary pages', () => {
   test.each(['yes', 'no'])('shows the nationality decision answer %s before saved entries', answer => {
     const req = createRequest({ aggregatedValues: [item('France')] }, answer);
     const row = new SummaryPage().getRowsForSummarySections(req)
-      .find(section => section.section === 'Nationality');
+      .find(section => section.section === "Change someone else's nationality");
     expect(row.fields[0]).toMatchObject({
       field: 'change-someone-else-nationality',
       label: "Do you need to change someone else's nationality?",

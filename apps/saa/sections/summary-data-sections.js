@@ -11,7 +11,11 @@ const phoneNumberSummary = require('./summary-data-phone-number');
 const addressSummary = require('./summary-data-address');
 const nationalitySummary = require('./summary-data-nationality');
 const nameSummary = require('./summary-data-name');
-const { formatDate, formatUanForDisplay, formatUploadedDocuments } = require('../../../utils');
+const {
+  formatDate,
+  formatUanForDisplay,
+  formatUploadedDocuments
+} = require('../../../utils');
 
 // Same rows as /check-your-answers-evidence; Change goes back to that page.
 const evidenceRows = evidenceSummary.evidence.steps.map(row => ({
@@ -29,20 +33,20 @@ const emailAddressRows = emailAddressSummary['email-address'].steps.map(
   })
 );
 
-const nationalityRows = nationalitySummary.nationality.steps.map(
-  row => ({
-    ...row,
-    changeLink: `${SAA_BASE_URL}/check-your-answers-nationality`,
-    dependsOn: 'nationality-change'
-  })
-);
+const nationalityRows = nationalitySummary.nationality.steps.map(row => ({
+  ...row,
+  changeLink: `${SAA_BASE_URL}/check-your-answers-nationality`,
+  dependsOn: 'nationality-change'
+}));
 
 // Same rows as /check-your-answers-date-of-birth; Change goes back to that page.
-const dateOfBirthRows = dateOfBirthSummary['date-of-birth'].steps.map(row => ({
-  ...row,
-  changeLink: `${SAA_BASE_URL}/check-your-answers-date-of-birth`,
-  dependsOn: 'change-your-date-of-birth'
-}));
+const dateOfBirthRows = dateOfBirthSummary['date-of-birth'].steps.map(
+  row => ({
+    ...row,
+    changeLink: `${SAA_BASE_URL}/check-your-answers-date-of-birth`,
+    dependsOn: 'change-your-date-of-birth'
+  })
+);
 
 // Same rows as /check-your-answers-phone-number; Change goes back to that page.
 const phoneNumberRows = phoneNumberSummary['phone-number'].steps.map(row => ({
@@ -52,11 +56,11 @@ const phoneNumberRows = phoneNumberSummary['phone-number'].steps.map(row => ({
 }));
 
 // Same rows as /check-your-answers-address; only the first row has a Change link, back to that page.
-const addressRows = addressSummary.address.steps.map(row => (
+const addressRows = addressSummary.address.steps.map(row =>
   row.field === 'change-uk-address'
     ? { ...row, changeLink: `${SAA_BASE_URL}/check-your-answers-address` }
     : { ...row, omitChangeLink: true }
-));
+);
 
 // Read-only rows for every item of an aggregate; Change goes to that aggregate's summary page.
 const aggregateSummaryRow = name => {
@@ -237,9 +241,6 @@ module.exports = {
       aggregateSummaryRow('someoneelsenewdob')
     ]
   },
-  'address-final': {
-    steps: addressRows
-  },
   nationality: {
     steps: [
       {
@@ -258,6 +259,9 @@ module.exports = {
       aggregateSummaryRow('someoneelsenewnationality')
     ]
   },
+  'address-final': {
+    steps: addressRows
+  },
   'email-address': {
     steps: emailAddressRows
   },
@@ -272,12 +276,18 @@ module.exports = {
         dependsOn: 'change-personal-details',
         parse: (documents, req) => {
           const selection = req.sessionModel.get('changes-to-contact-details');
-          const changes = typeof selection === 'string'
-            ? selection.split(',').map(change => change.trim()).filter(Boolean)
-            : [].concat(selection || []);
-          if (!changes.some(change =>
-            ['address', 'email-address', 'phone-number'].includes(change)
-          )) {
+          const changes =
+            typeof selection === 'string'
+              ? selection
+                .split(',')
+                .map(change => change.trim())
+                .filter(Boolean)
+              : [].concat(selection || []);
+          if (
+            !changes.some(change =>
+              ['address', 'email-address', 'phone-number'].includes(change)
+            )
+          ) {
             return null;
           }
 
@@ -295,6 +305,13 @@ module.exports = {
       aggregateSummaryRow('addremovechildpartner')
     ]
   },
+  evidence: {
+    steps: [{
+      step: '/send-evidence-for-your-claim',
+      field: 'send-evidence-for-your-claim'
+    },
+    ...evidenceRows]
+  },
   death: {
     steps: [
       {
@@ -302,15 +319,6 @@ module.exports = {
         field: 'someone-on-claim-died'
       },
       aggregateSummaryRow('reportadeath')
-    ]
-  },
-  evidence: {
-    steps: [
-      {
-        step: '/send-evidence-for-your-claim',
-        field: 'send-evidence-for-your-claim'
-      },
-      ...evidenceRows
     ]
   },
   'something-else': {
