@@ -26,8 +26,10 @@ WORKDIR /app
 COPY --from=builder --chown=999:998 /app/node_modules /app/node_modules
 COPY --from=builder --chown=999:998 /app/. /app
 
-# remove npm (CVE-2026-140234)
-RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
+# npm is unused at runtime (yarn only); removed to drop its bundled tar (CVE-2026-140234 et al.)
+# openssl upgraded for CVE-2026-107494 until a patched hof-nodejs base image is available
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx && \
+    apk upgrade --no-cache libssl3 libcrypto3
 
 USER 999
 
