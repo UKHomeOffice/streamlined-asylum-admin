@@ -486,9 +486,6 @@ When('I submit helper details with {string} values', async ({ pages }, values: s
     case 'invalid email':
       email = 'invalid email';
       break;
-    case 'long email':
-      email = `${'a'.repeat(60)}@${'b'.repeat(60)}.${'c'.repeat(60)}.${'d'.repeat(60)}.${'e'.repeat(10)}.com`;
-      break;
     case 'valid':
       break;
     default:

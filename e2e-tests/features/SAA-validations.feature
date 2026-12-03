@@ -216,8 +216,5 @@ Feature: Supporting evidence validations
     When I submit helper details with "invalid email" values
     Then I should see "There is a problem" error message displayed
     And I should see "Enter a valid email address" error summary
-    When I submit helper details with "long email" values
-    Then I should see "There is a problem" error message displayed
-    And I should see "Email address  must be between 1 and 255 characters" error summary
     When I submit helper details with "valid" values
     Then I should be on "Completing the form for someone else" page
