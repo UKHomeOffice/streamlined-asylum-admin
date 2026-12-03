@@ -26,6 +26,9 @@ WORKDIR /app
 COPY --from=builder --chown=999:998 /app/node_modules /app/node_modules
 COPY --from=builder --chown=999:998 /app/. /app
 
+# remove npm (CVE-2026-140234)
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
+
 USER 999
 
 HEALTHCHECK --interval=5m --timeout=3s \
