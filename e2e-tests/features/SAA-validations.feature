@@ -10,7 +10,7 @@ Feature: Supporting evidence validations
   Scenario: Validate claimant application number and date of birth
     Given I visit the streamlined asylum admin page
     When I choose to navigate to "About the person who made the claim" page
-    And I submit claimant application number "123" and date of birth "01/01/1990"
+    And I submit claimant application number "123456789012345" and date of birth "01/01/1990"
     Then I should see "There is a problem" error message displayed
     And I should see "Unique application number must have between 16 and 20 numbers, like 1234-5678-9101-1121" error summary
     When I submit claimant application number "1234567890123456" and date of birth "01/01/2100"
