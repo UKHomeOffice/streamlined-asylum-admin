@@ -301,7 +301,8 @@ steps:
         <<: *include_default_and_feature_branches
       event: pull_request
       status: [success, failure]
-    depends_on: []
+    depends_on:
+      - e2e_tests
 
   # Upload Playwright HTML report for PR and comment a download link
   - name: publish_e2e_report_to_pr
