@@ -324,7 +324,7 @@ When('I complete the SAA journey pertaining to {string}', async ({ pages }, scen
       await completeInitialClaimJourney(pages, true);
       await completePersonalDetailsScenario(pages, scenario);
       break;
-    case "t22: authentication and identification - immigration officer":
+    case "t22: authentication and identification - immigration adviser":
     case "t23: authentication and identification - someone else": {
       const isHelping = scenario.toLowerCase() === "t23: authentication and identification - someone else";
       const page = pages.basePage.page;

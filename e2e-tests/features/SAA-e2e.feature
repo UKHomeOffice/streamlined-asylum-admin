@@ -34,7 +34,7 @@ Feature: SAA end-to-end journeys
       | T20: Update personal details-Change contact address without moving | Check your answers |
       | T21: Update personal details-No address changes | You have not changed any address, do you want to continue? |
     # below scenarios cover authentication journies
-      | T22: Authentication and Identification - Immigration officer | Do you need to update personal details? |
+      | T22: Authentication and Identification - Immigration adviser | Do you need to update personal details? |
       | T23: Authentication and Identification - someone else | Do you need to update personal details? |
 
   Scenario: Validate the contact us by email page
