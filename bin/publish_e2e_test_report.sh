@@ -18,8 +18,8 @@ set -euo pipefail
 
 # Ensure playwright-report directory exists
 if [ ! -d "playwright-report" ]; then
-  echo "Missing playwright-report directory"
-  exit 1
+  echo "Skipping report upload: playwright-report directory is absent"
+  exit 0
 fi
 
 # Archive the report
