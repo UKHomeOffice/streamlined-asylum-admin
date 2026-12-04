@@ -17,8 +17,8 @@ const personalDetailsJourneys: Record<string, string> = {
 
 const combinedPersonalDetailsJourneys: Record<string, string[]> = {
   't14: update all personal details': ['Name', 'Date of Birth', 'Nationality', 'Address', 'Email address', 'Phone number'],
-  't15: update first and last personal details': ['Name', 'Phone number'],
-  't16: update middle two personal details': ['Nationality', 'Address']
+  't15: update name and phone number personal details': ['Name', 'Phone number'],
+  't16: update nationality and address personal details': ['Nationality', 'Address']
 };
 
 const nameNoChangesJourneys: Record<string, string[]> = {
@@ -212,6 +212,18 @@ async function completeAddressNoHomeChangeJourney(pages: Pages, changeContactAdd
   await pages.basePage.clickContinueButton();
 }
 
+async function completeClaimIdentification(pages: Pages): Promise<void> {
+  await pages.whatYouNeedBeforeYouStartPage.completeWhatYouNeedBeforeYouStartPage();
+  const applicationNumber = pages.aboutThePersonWhoMadeTheClaimPage.getGeneratedUniqueApplicationNumber();
+  await pages.aboutThePersonWhoMadeTheClaimPage.completeAboutThePersonWhoMadeTheClaimPage(applicationNumber, c.DOB_1990);
+  await pages.hasThereBeenADecisionOnTheAsylumClaimPage.completeHasThereBeenADecisionOnTheAsylumClaimPage(c.OPTION_NO);
+  await pages.whatIsYourEmailAddressPage.completeWhatIsYourEmailAddressPage(c.SAS_HOF_EMAIL);
+  await pages.continueToYourFormPage.completeContinueToYourFormPage();
+  await pages.whichFormDoYouNeedToContinuePage.completeWhichFormDoYouNeedToContinuePage(applicationNumber);
+  await pages.informationYouHaveGivenUsPage.completeInformationYouHaveGivenUsPage();
+  await pages.claimantsNamePage.completeClaimantsNamePage(c.GIVEN_NAME, c.FAMILY_NAME);
+  await pages.claimantsMainLanguagePage.completeClaimantsMainLanguagePage(c.OPTION_ENGLISH);
+}
 
 Given('I visit the streamlined asylum admin page', async ({ pages }) => {
   await pages.sendInformationForYourAsylumClaimPage.navigateToUrl();
@@ -232,8 +244,8 @@ When('I complete the SAA journey pertaining to {string}', async ({ pages }, scen
     case "t12: update personal details change your email address":
     case "t13: update personal details change your phone number":
     case "t14: update all personal details":
-    case "t15: update first and last personal details":
-    case "t16: update middle two personal details":
+    case "t15: update name and phone number personal details":
+    case "t16: update nationality and address personal details":
     case "t17: update personal details-skip name changes and update nationality":
     case "t18: update personal details-skip nationality changes and update email":
     case "t19: update personal details-cancel no nationality changes":
@@ -318,6 +330,32 @@ When('I complete the SAA journey pertaining to {string}', async ({ pages }, scen
       await pages.violentOrUpsettingImagesPage.completeViolentOrUpsettingImagesPage(c.OPTION_NO);
       break;
     }
+    case "t22: authentication and identification - immigration adviser":
+    case "t23: authentication and identification - someone else": {
+      const isHelping = scenario.toLowerCase() === "t23: authentication and identification - someone else";
+      const page = pages.basePage.page;
+      await completeClaimIdentification(pages);
+      await pages.areYouCompletingTheFormForYouOrSomeoneElsePage.completeAreYouCompletingTheFormForYouOrSomeoneElsePage('Someone else');
+      await expect(page).toHaveURL(/\/relationship-to-claimant\/?(?:\?.*)?$/);
+      await selectRadioOptionAndContinue(pages, isHelping ? 'Someone helping them' : 'Immigration adviser');
+      if (isHelping) {
+        await expect(page).toHaveURL(/\/how-you-are-helping\/?(?:\?.*)?$/);
+        await selectRadioOptionAndContinue(pages, 'Family member or friend');
+      }
+      await expect(page).toHaveURL(/\/helper-details\/?(?:\?.*)?$/);
+      await pages.basePage.assertAccessibility();
+      await page.locator('#helper-given-name').fill(c.GIVEN_NAME);
+      await page.locator('#helper-family-name').fill(c.FAMILY_NAME);
+      await page.locator('#helper-organisation').fill(isHelping ? 'Family' : 'Test organisation');
+      await page.locator('#helper-email-address').fill(c.SAS_HOF_EMAIL);
+      await pages.basePage.clickContinueButton();
+      await expect(page).toHaveURL(/\/completing-for-someone-else\/?(?:\?.*)?$/);
+      await pages.basePage.assertAccessibility();
+      await pages.basePage.clickContinueButton();
+      await expect(page).toHaveURL(/\/personal-details\/?(?:\?.*)?$/);
+      await pages.basePage.assertAccessibility();
+      break;
+    }
     case "t2: no evidence required":
     case c.SCENARIO_T3_NO_EVIDENCE_OR_OTHER_REQUEST:
     case "t4: no other request":
@@ -371,6 +409,20 @@ Then('the contact us by email page should pass accessibility and title checks', 
   await pages.contactUsByEmailPage.assertAccessibilityAndPageTitleForContactUsByEmailPage();
 });
 
+When('I answer {string} to the decision on the asylum claim', async ({ pages }, answer: string) => {
+  await pages.hasThereBeenADecisionOnTheAsylumClaimPage.completeHasThereBeenADecisionOnTheAsylumClaimPage(answer);
+});
+
+Then('the cannot use form page should pass accessibility and title checks', async ({ pages }) => {
+  await expect(pages.basePage.page).toHaveURL(/\/cannot-use-form\/?(?:\?.*)?$/);
+  await pages.basePage.assertAccessibility();
+  await pages.basePage.assertPageTitle(pages.basePage.page, 'You cannot use this form – Send information for your asylum claim – GOV.UK');
+});
+
+Then('I should see the text {string}', async ({ pages }, text: string) => {
+  await expect(pages.basePage.page.getByText(text, { exact: true })).toBeVisible();
+});
+
 
 
 
@@ -395,6 +447,61 @@ When('I choose to navigate to {string} page', async ({ pages }, pageName: string
 });
 
 When('I select continue', async ({ pages }) => {
+  await pages.basePage.clickContinueButton();
+});
+
+When('I navigate to the person completing the form page', async ({ pages }) => {
+  await pages.sendInformationForYourAsylumClaimPage.completecompleteSendInformationForYourAsylumClaimPage();
+  await completeClaimIdentification(pages);
+});
+
+When('I choose {string} for the person completing the form', async ({ pages }, answer: string) => {
+  await pages.areYouCompletingTheFormForYouOrSomeoneElsePage.completeAreYouCompletingTheFormForYouOrSomeoneElsePage(answer);
+});
+
+When('I choose {string} as my relationship to the claimant', async ({ pages }, answer: string) => {
+  await selectRadioOptionAndContinue(pages, answer);
+});
+
+When('I choose {string} as how I am helping', async ({ pages }, answer: string) => {
+  await selectRadioOptionAndContinue(pages, answer);
+});
+
+When('I submit helper details with {string} values', async ({ pages }, values: string) => {
+  const page = pages.basePage.page;
+  let givenName = c.GIVEN_NAME;
+  let familyName = c.FAMILY_NAME;
+  let organisation = 'Family';
+  let email = c.SAS_HOF_EMAIL;
+
+  switch (values) {
+    case 'numbers':
+      givenName = '123';
+      familyName = '456';
+      break;
+    case 'URLs':
+      givenName = 'https://example.com';
+      familyName = 'https://example.com';
+      organisation = 'https://example.com';
+      break;
+    case 'too long':
+      givenName = 'a'.repeat(256);
+      familyName = 'b'.repeat(256);
+      organisation = 'c'.repeat(256);
+      break;
+    case 'invalid email':
+      email = 'invalid email';
+      break;
+    case 'valid':
+      break;
+    default:
+      throw new Error(`Invalid helper details values: ${values}`);
+  }
+
+  await page.locator('#helper-given-name').fill(givenName);
+  await page.locator('#helper-family-name').fill(familyName);
+  await page.locator('#helper-organisation').fill(organisation);
+  await page.locator('#helper-email-address').fill(email);
   await pages.basePage.clickContinueButton();
 });
 
@@ -492,6 +599,14 @@ When('I complete the {string} page with {string} and {string}', async ({ pages }
     default:
       throw new Error(`Invalid scenario: ${pageName}`);
   }
+});
+
+When('I submit claimant names exceeding 255 characters', async ({ pages }) => {
+  await pages.claimantsNamePage.completeClaimantsNamePage('a'.repeat(256), 'b'.repeat(256));
+});
+
+When('I submit claimant application number {string} and date of birth {string}', async ({ pages }, applicationNumber: string, dateOfBirth: string) => {
+  await pages.aboutThePersonWhoMadeTheClaimPage.completeAboutThePersonWhoMadeTheClaimPage(applicationNumber, dateOfBirth);
 });
 
 When('I submit {string} as my email address', async ({ pages }, emailAddress: string) => {
