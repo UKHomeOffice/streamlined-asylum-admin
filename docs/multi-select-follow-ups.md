@@ -360,13 +360,27 @@ The behaviour overrides Back links for:
 - the no-changes page
 - the exit page while options remain selected
 
-A section start's Back link goes to the route that sent the user there: the entry page, a previous completion route or the no-changes flow. Removed routes are pruned from stored Back links.
+A section start's Back link is set when the behaviour sends the user there:
+
+- from the entry point: the entry point
+- after completing a section: that section's completion route
+- after continuing from the no-changes page: the last completion route, or the entry point if no section is complete
+
+The no-changes page is never used as a Back link. Cancelling on it keeps the section start's existing Back link.
+
+Stored Back links are removed when they point into a deselected section, or to a completion route whose section has reopened.
 
 ### No-changes page
 
 The no-changes page cannot be accessed unless a section is awaiting a no-changes decision. Otherwise, a direct or stale request redirects to the stored `noChangesNextRoute`, falling back to `entryPoint`. The page's HOF `next` is not used.
 
-`noChangesNextRoute` is set when the user confirms no changes, and points to the next incomplete section or the exit point. Normal exit and edit-return handling still applies to the redirect. In SAA, a direct request returns to `/changes-to-contact-details`.
+`noChangesNextRoute`:
+
+- is set when the user confirms no changes, to the next incomplete section or the exit point
+- stays stored until another no-changes decision starts, or the entry point or `deselectOn` route is submitted
+- is not recalculated in between, so a later direct request can go to a section the user has since completed
+
+Normal exit and edit-return handling still applies, so a stored exit point can become a summary return. In SAA, a direct request goes to the stored route, or to `/changes-to-contact-details` if none is stored.
 
 Choosing continue:
 
@@ -512,10 +526,14 @@ Unknown saved checkbox values are ignored during section calculation, but associ
 Run focused unit tests:
 
 ```bash
-yarn test:unit test/_unit/apps/saa/behaviours/multi-select-follow-ups.spec.js
-yarn test:unit test/_unit/apps/saa/multi-select-follow-ups-config.spec.js
-yarn test:unit test/_unit/apps/saa/contact-detail-routing.spec.js
+yarn test:unit --coverage=false \
+  test/_unit/apps/saa/behaviours/multi-select-follow-ups.spec.js \
+  test/_unit/apps/saa/multi-select-follow-ups-config.spec.js \
+  test/_unit/apps/saa/contact-detail-routing.spec.js \
+  test/_unit/apps/saa/behaviours/require-selected-section.spec.js
 ```
+
+`--coverage=false` stops the global coverage threshold failing a focused run. Run the full `yarn test:unit` to check coverage.
 
 | Test file | Coverage |
 |---|---|
