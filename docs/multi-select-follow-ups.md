@@ -368,7 +368,10 @@ A section start's Back link is set when the behaviour sends the user there:
 
 The no-changes page is never used as a Back link. Cancelling on it keeps the section start's existing Back link.
 
-Stored Back links are removed when they point into a deselected section, or to a completion route whose section has reopened.
+Stored Back links are removed when:
+
+- the section start, or the route it points to, belongs only to a deselected section
+- a section reopens: only links pointing to the posted reopening route are removed. Links to the section's other completion routes are kept
 
 ### No-changes page
 
