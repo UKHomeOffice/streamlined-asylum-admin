@@ -46,6 +46,30 @@ spec:
             - "no"
           ports:
             - containerPort: 6379
+          startupProbe:
+            exec:
+              command:
+                - redis-cli
+                - "-e"
+                - ping
+            periodSeconds: 5
+            failureThreshold: 60
+          livenessProbe:
+            exec:
+              command:
+                - redis-cli
+                - "-e"
+                - ping
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          readinessProbe:
+            exec:
+              command:
+                - redis-cli
+                - "-e"
+                - ping
+            initialDelaySeconds: 15
+            periodSeconds: 5
           volumeMounts:
             - mountPath: /data
               name: data
