@@ -99,6 +99,21 @@ spec:
                   {{ else }}
                   name: {{ .APP_NAME }}-rds-prod
                   {{ end }}
+          startupProbe:
+            tcpSocket:
+              port: 3443
+            periodSeconds: 5
+            failureThreshold: 60
+          livenessProbe:
+            tcpSocket:
+              port: 3443
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          readinessProbe:
+            tcpSocket:
+              port: 3443
+            initialDelaySeconds: 15
+            periodSeconds: 5
           resources:
             requests:
               memory: 4Gi
