@@ -137,6 +137,8 @@ The service has two HOF apps:
 
 Shared templates and Markdown page content live in [apps/common/views](apps/common/views). Page content is stored as Markdown files in [apps/common/views/content/en](apps/common/views/content/en).
 
+The Update personal details journey uses checkbox-driven follow-up routing. See [Checkbox-driven follow-up routing](docs/multi-select-follow-ups.md) for its design, configuration and change guide.
+
 ## Session timeout and error pages
 
 The service overrides HOF's default pages with custom content:
