@@ -28,5 +28,5 @@ CONTRIBUTING.md
 LICENSE.md
 .droneignore
 .eslintignore
-.gitignore
 playwright.config.ts
+**/.git

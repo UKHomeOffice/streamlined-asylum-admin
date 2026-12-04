@@ -119,6 +119,16 @@ spec:
               value: "no"
             - name: ALLOW_GENERATE_LINK_ROUTE
               value: "yes"
+          livenessProbe:
+            tcpSocket:
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          readinessProbe:
+            tcpSocket:
+              port: 3000
+            initialDelaySeconds: 15
+            periodSeconds: 5
           securityContext:
             runAsNonRoot: true
 
@@ -152,6 +162,10 @@ spec:
               value: 127.0.0.1:3001
             - name: PROXY_UPSTREAM_URL
               value: "http://127.0.0.1:3000"
+            - name: PROXY_LISTEN_ADMIN
+              value: "0.0.0.0:3002"
+            - name: PROXY_LISTEN_ADMIN_SCHEME
+              value: http
             - name: PROXY_REDIRECTION_URL
             {{ if eq .KUBE_NAMESPACE .BRANCH_ENV }}
               value: https://fv-{{ .APP_NAME }}-{{ .DRONE_SOURCE_BRANCH }}.branch.sas-notprod.homeoffice.gov.uk
@@ -174,6 +188,18 @@ spec:
           {{ if eq .KUBE_NAMESPACE .BRANCH_ENV }}
             - --verbose=true
           {{ end }}
+          livenessProbe:
+            httpGet:
+              path: /oauth/health
+              port: 3002
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /oauth/health
+              port: 3002
+            initialDelaySeconds: 15
+            periodSeconds: 5
           securityContext:
             runAsNonRoot: true
           terminationMessagePath: /dev/termination-log
@@ -199,6 +225,16 @@ spec:
           ports:
             - containerPort: 10080
             - containerPort: 10443
+          livenessProbe:
+            tcpSocket:
+              port: 10443
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          readinessProbe:
+            tcpSocket:
+              port: 10443
+            initialDelaySeconds: 15
+            periodSeconds: 5
           securityContext:
             runAsNonRoot: true
           volumeMounts:

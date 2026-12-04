@@ -168,6 +168,16 @@ spec:
 {{ file .NGINX_SETTINGS | indent 12 }}
           ports:
             - containerPort: 10443
+          livenessProbe:
+            tcpSocket:
+              port: 10443
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          readinessProbe:
+            tcpSocket:
+              port: 10443
+            initialDelaySeconds: 15
+            periodSeconds: 5
           volumeMounts:
             - mountPath: /public
               name: public
