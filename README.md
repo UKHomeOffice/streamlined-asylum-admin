@@ -248,6 +248,11 @@ The application is containerised and deployed to Kubernetes through Drone. The K
 
 Redis uses persistent storage in staging and production only. The `REDIS_PERSISTENCE_*` settings are in [.drone.yml](.drone.yml).
 
+Redis startup, liveness and readiness probes run `redis-cli -e ping`, with a
+5-second timeout to tolerate brief scheduling delays. The `-e` option makes Redis
+error replies fail the probe. Readiness failures remove the pod from service
+endpoints; three consecutive liveness failures restart the container.
+
 ## Maintainer notes
 
 ### Application reference helper
