@@ -54,6 +54,18 @@ export async function assertFinalAnswers(pageObject: CheckYourAnswersFinalPage, 
   }
 }
 
+export async function assertFinalSectionAnswers(
+  pageObject: CheckYourAnswersFinalPage,
+  sectionHeading: string,
+  answers: Record<string, string>
+): Promise<void> {
+  const section = pageObject.getSummarySectionLocator(sectionHeading);
+  await expect(section).toBeVisible();
+  for (const [label, answer] of Object.entries(answers)) {
+    await expect(pageObject.getSummarySectionAnswerLocator(sectionHeading, label)).toHaveText(answer);
+  }
+}
+
 export async function assertClaimIdentifiers(
   pageObject: CheckYourAnswersFinalPage,
   applicationNumber: string,

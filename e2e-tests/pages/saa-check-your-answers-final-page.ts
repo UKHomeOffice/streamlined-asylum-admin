@@ -38,6 +38,17 @@ export class CheckYourAnswersFinalPage extends BasePage {
     return this.summaryLabel.filter({ hasText: label });
   }
 
+  getSummarySectionLocator(sectionHeading: string): Locator {
+    return this.page.getByRole('heading', { name: sectionHeading, exact: true })
+      .locator('xpath=../following-sibling::dl[1]');
+  }
+
+  getSummarySectionAnswerLocator(sectionHeading: string, label: string): Locator {
+    const section = this.getSummarySectionLocator(sectionHeading);
+    const row = section.locator('.confirm-row').filter({ hasText: label });
+    return row.locator('.confirm-value');
+  }
+
   getFieldAnswerLocator(field: string): Locator {
     return this.page.locator('.confirm-row').filter({
       has: this.page.locator(`a[id^="${field}-change"]`)

@@ -324,6 +324,19 @@ async function completeSubmissionFlow1(pages: Pages): Promise<void> {
     c.EVIDENCE_UPLOAD_FILE,
     c.CHILD_NATIONALITY
   ]);
+  await saaAssertions.assertFinalSectionAnswers(pages.checkYourAnswersFinalPage, 'Send evidence for your claim', {
+    'Do you need to send evidence to help your claim?': c.OPTION_YES,
+    'Files uploaded': c.EVIDENCE_UPLOAD_FILE,
+    'Violent or upsetting images': c.OPTION_NO
+  });
+  await saaAssertions.assertFinalSectionAnswers(pages.checkYourAnswersFinalPage, 'Tell us someone on your claim has died', {
+    'Someone on the claim has died': c.OPTION_YES,
+    'Did they make the claim?': c.OPTION_YES,
+    'Their name': `${c.GIVEN_NAME} ${c.FAMILY_NAME}`,
+    'Their date of birth': c.CLAIMANT_DOB_DISPLAY,
+    'Their country of nationality': c.CHILD_NATIONALITY,
+    'Files uploaded': c.EVIDENCE_UPLOAD_FILE
+  });
   await pages.checkYourAnswersFinalPage.confirmSubmission();
   await pages.declarationPage.completeDeclarationPage();
   await saaAssertions.assertSubmissionConfirmation(pages.submittedPage);
