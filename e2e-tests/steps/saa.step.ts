@@ -2,6 +2,8 @@ import { expect } from '@playwright/test';
 import { createBdd } from 'playwright-bdd';
 import { test, type Pages } from '../fixture/fixtures';
 import { ConstantsLib as c } from '../utility-helper/constants-lib';
+import * as saaAssertions from '../utility-helper/saa-assertions';
+import { assertPageAccessibility, assertPageTitle } from '../utility-helper/page-assertions';
 // import { DataTable } from '@cucumber/cucumber';
 
 export const { Given, When, Then } = createBdd(test);
@@ -35,108 +37,109 @@ const addressNoHomeChangeJourneys: Record<string, boolean> = {
   't21: update personal details-no address changes': false
 };
 
+// Only these existing journeys continue past their section-level check-your-answers page.
+const personalDetailsSubmissionJourneys: Record<string, string[]> = {
+  't8: update personal details change your name and someone else name': ['Name'],
+  't9: update personal details change your date of birth': ['Date of Birth'],
+  't10: update personal details change your nationality': ['Nationality'],
+  't11: update personal details change your address': ['Address'],
+  't12: update personal details change your email address': ['Email address'],
+  't13: update personal details change your phone number': ['Phone number'],
+  't14: update all personal details': combinedPersonalDetailsJourneys['t14: update all personal details'],
+  't15: update name and phone number personal details': ['Name', 'Phone number'],
+  't16: update nationality and address personal details': ['Nationality', 'Address'],
+  't17: update personal details-skip name changes and update nationality': ['Nationality'],
+  't18: update personal details-skip nationality changes and update email': ['Email address'],
+  't20: update personal details-change contact address without moving': ['Address']
+};
+
 async function selectRadioOptionAndContinue(pages: Pages, answer: string): Promise<void> {
-  await pages.basePage.assertAccessibility();
+  await assertPageAccessibility(pages.basePage.page);
   await pages.basePage.selectRadioOptionWithText(answer);
   await pages.basePage.clickContinueButton();
 }
 
 async function uploadEvidenceAndContinue(pages: Pages): Promise<void> {
-  const page = pages.basePage.page;
-  await pages.basePage.assertAccessibility();
-  await page.locator('input[type=file]').first().setInputFiles(
-    pages.basePage.getUploadFilePath(c.EVIDENCE_UPLOAD_FILE)
-  );
-  await page.locator('#uploaded-documents a').first().waitFor({ state: 'visible' });
-  await page.locator("form[name='file-upload-form'] button[class='govuk-button']").click();
+  await assertPageAccessibility(pages.basePage.page);
+  await pages.basePage.uploadFileAndContinue(c.EVIDENCE_UPLOAD_FILE);
 }
 
 async function selectPersonalDetailsSections(pages: Pages, sections: string[]): Promise<void> {
-  const page = pages.basePage.page;
-  await pages.basePage.assertAccessibility();
-  for (const section of sections) {
-    await page.getByRole('checkbox', { name: section, exact: true }).check();
-  }
+  await assertPageAccessibility(pages.basePage.page);
+  await pages.personalDetailsPage.selectSections(sections);
   await pages.basePage.clickContinueButton();
 }
 
 async function completePersonalDetailsNameChangeJourney(pages: Pages): Promise<void> {
-  const page = pages.basePage.page;
-
-  await pages.basePage.assertAccessibility();
+  await assertPageAccessibility(pages.basePage.page);
   await selectRadioOptionAndContinue(pages, c.OPTION_YES);
   await selectRadioOptionAndContinue(pages, 'An error');
 
-  await pages.basePage.assertAccessibility();
-  await page.locator('#given-name').fill('New Given');
-  await page.locator('#family-name').fill('New Family');
+  await assertPageAccessibility(pages.basePage.page);
+  await pages.personalDetailsPage.fillNameChange(c.NEW_GIVEN_NAME, c.NEW_FAMILY_NAME);
   await pages.basePage.clickContinueButton();
   await uploadEvidenceAndContinue(pages);
 
-  await pages.basePage.assertAccessibility();
+  await assertPageAccessibility(pages.basePage.page);
   await pages.basePage.clickContinueButton();
   await selectRadioOptionAndContinue(pages, c.OPTION_YES);
   await selectRadioOptionAndContinue(pages, c.OPTION_MY_CHILD);
   await selectRadioOptionAndContinue(pages, 'An error');
 
-  await pages.basePage.assertAccessibility();
-  await page.locator('#someone-else-old-given-name').fill('Old Given');
-  await page.locator('#someone-else-old-family-name').fill('Old Family');
-  await page.locator('#someone-else-new-given-name').fill('Changed Given');
-  await page.locator('#someone-else-new-family-name').fill('Changed Family');
+  await assertPageAccessibility(pages.basePage.page);
+  await pages.personalDetailsPage.fillSomeoneElseNameChange(
+    c.SOMEONE_ELSE_OLD_GIVEN_NAME,
+    c.SOMEONE_ELSE_OLD_FAMILY_NAME,
+    c.SOMEONE_ELSE_NEW_GIVEN_NAME,
+    c.SOMEONE_ELSE_NEW_FAMILY_NAME
+  );
   await pages.basePage.clickContinueButton();
   await uploadEvidenceAndContinue(pages);
 }
 
 async function completePersonalDetailsJourney(pages: Pages, section: string): Promise<void> {
-  const page = pages.basePage.page;
-
   switch (section) {
     case 'Date of Birth':
       await selectRadioOptionAndContinue(pages, c.OPTION_YES);
-      await pages.basePage.assertAccessibility();
+      await assertPageAccessibility(pages.basePage.page);
       await pages.basePage.enterDateOrDob(c.DOB_1990);
       await pages.basePage.clickContinueButton();
       await uploadEvidenceAndContinue(pages);
       break;
     case 'Nationality': {
       await selectRadioOptionAndContinue(pages, c.OPTION_YES);
-      await pages.basePage.assertAccessibility();
-      const nationality = page.getByRole('combobox', { name: 'Select a country' });
-      await nationality.fill(c.CHILD_NATIONALITY);
-      await page.getByRole('option', { name: c.CHILD_NATIONALITY, exact: true }).click();
+      await assertPageAccessibility(pages.basePage.page);
+      await pages.personalDetailsPage.selectNationality(c.CHILD_NATIONALITY);
       await pages.basePage.clickContinueButton();
-      await pages.basePage.assertAccessibility();
-      await page.locator('#reason-nationality-change').fill('Correcting a previous error');
+      await assertPageAccessibility(pages.basePage.page);
+      await pages.personalDetailsPage.fillNationalityChangeReason(c.NATIONALITY_CHANGE_REASON);
       await pages.basePage.clickContinueButton();
       await uploadEvidenceAndContinue(pages);
       break;
     }
     case 'Address':
       await selectRadioOptionAndContinue(pages, c.OPTION_YES);
-      await pages.basePage.assertAccessibility();
-      await page.locator('#home-address-line-1').fill('10 Test Street');
-      await page.locator('#home-address-line-2').fill('');
-      await page.locator('#home-address-town-or-city').fill('London');
-      await page.locator('#home-address-postcode').fill('SW1A 1AA');
+      await assertPageAccessibility(pages.basePage.page);
+      await pages.personalDetailsPage.fillHomeAddress(
+        c.NEW_HOME_ADDRESS,
+        '',
+        c.NEW_HOME_CITY,
+        c.NEW_HOME_POSTCODE
+      );
       await pages.basePage.enterDateOrDob(c.CHILD_DOB);
       await pages.basePage.selectRadioOptionWithText(c.OPTION_YES);
       await pages.basePage.clickContinueButton();
       break;
     case 'Email address':
-      await pages.basePage.assertAccessibility();
-      await page.locator('#old-email-address').fill(c.SAS_HOF_EMAIL);
-      await page.locator('#new-email-address').fill('updated-saa@example.com');
-      await page.locator('#confirm-new-email-address').fill('updated-saa@example.com');
+      await assertPageAccessibility(pages.basePage.page);
+      await pages.personalDetailsPage.fillEmailAddressChange(c.SAS_HOF_EMAIL, c.UPDATED_EMAIL_ADDRESS);
       await pages.basePage.clickContinueButton();
       break;
     case 'Phone number':
       await pages.basePage.selectRadioOptionWithText(c.OPTION_YES);
       await pages.basePage.clickContinueButton();
-      await pages.basePage.assertAccessibility();
-      await page.locator('#old-phone-number').fill('07123456789');
-      await page.locator('#new-phone-number').fill('07123456780');
-      await page.locator('#confirm-new-phone-number').fill('07123456780');
+      await assertPageAccessibility(pages.basePage.page);
+      await pages.personalDetailsPage.fillPhoneNumberChange(c.OLD_PHONE_NUMBER, c.NEW_PHONE_NUMBER);
       await pages.basePage.clickContinueButton();
       break;
     default:
@@ -191,7 +194,6 @@ async function completeNationalityNoChangesJourney(pages: Pages, continueToEmail
 }
 
 async function completeAddressNoHomeChangeJourney(pages: Pages, changeContactAddress: boolean): Promise<void> {
-  const page = pages.basePage.page;
   await selectPersonalDetailsSections(pages, ['Address']);
   await selectRadioOptionAndContinue(pages, c.OPTION_NO);
   await selectRadioOptionAndContinue(pages, changeContactAddress ? c.OPTION_YES : c.OPTION_NO);
@@ -200,19 +202,21 @@ async function completeAddressNoHomeChangeJourney(pages: Pages, changeContactAdd
     return;
   }
 
-  await pages.basePage.assertAccessibility();
-  await page.locator('#reason-contact-address-change').fill('Updating where my letters are sent');
+  await assertPageAccessibility(pages.basePage.page);
+  await pages.personalDetailsPage.fillContactAddressReason(c.CONTACT_ADDRESS_CHANGE_REASON);
   await pages.basePage.clickContinueButton();
 
-  await pages.basePage.assertAccessibility();
-  await page.locator('#contact-address-full-name').fill(c.FULL_NAME);
-  await page.locator('#contact-address-line-1').fill(c.ADDRESS_LINE_1);
-  await page.locator('#contact-address-town-or-city').fill(c.TOWN_OR_CITY);
-  await page.locator('#contact-address-postcode').fill(c.POSTCODE);
+  await assertPageAccessibility(pages.basePage.page);
+  await pages.personalDetailsPage.fillContactAddress(
+    c.FULL_NAME,
+    c.ADDRESS_LINE_1,
+    c.TOWN_OR_CITY,
+    c.POSTCODE
+  );
   await pages.basePage.clickContinueButton();
 }
 
-async function completeClaimIdentification(pages: Pages): Promise<void> {
+async function completeClaimIdentification(pages: Pages): Promise<string> {
   await pages.whatYouNeedBeforeYouStartPage.completeWhatYouNeedBeforeYouStartPage();
   const applicationNumber = pages.aboutThePersonWhoMadeTheClaimPage.getGeneratedUniqueApplicationNumber();
   await pages.aboutThePersonWhoMadeTheClaimPage.completeAboutThePersonWhoMadeTheClaimPage(applicationNumber, c.DOB_1990);
@@ -223,7 +227,387 @@ async function completeClaimIdentification(pages: Pages): Promise<void> {
   await pages.informationYouHaveGivenUsPage.completeInformationYouHaveGivenUsPage();
   await pages.claimantsNamePage.completeClaimantsNamePage(c.GIVEN_NAME, c.FAMILY_NAME);
   await pages.claimantsMainLanguagePage.completeClaimantsMainLanguagePage(c.OPTION_ENGLISH);
+  return applicationNumber;
 }
+
+async function completeSubmissionFlow1(pages: Pages): Promise<void> {
+  const page = pages.basePage.page;
+  const applicationNumber = await completeClaimIdentification(pages);
+  await pages.areYouCompletingTheFormForYouOrSomeoneElsePage
+    .completeAreYouCompletingTheFormForYouOrSomeoneElsePage(c.OPTION_FOR_ME);
+  await pages.whoAreYouPage.completeWhoAreYouPage(c.OPTION_I_AM_THE_PERSON);
+  await pages.doYouNeedToUpdatePersonalDetailsPage
+    .completeDoYouNeedToUpdatePersonalDetailsPage(c.OPTION_YES);
+  await completeCombinedPersonalDetailsJourney(pages, ['Name', 'Date of Birth', 'Email address']);
+  await pages.basePage.clickContinueButton();
+  await expect(page).toHaveURL(/\/provide-photo-identity\/?(?:\?.*)?$/);
+  await pages.providePhotoIdentityPage.completeProvidePhotoIdentityPage(c.EVIDENCE_UPLOAD_FILE);
+
+  await pages.doYouNeedToAddOrRemoveAChildOrPartnerAsADependantPage
+    .completeDoYouNeedToAddOrRemoveAChildOrPartnerAsADependantPage(c.OPTION_YES);
+  await pages.addRemoveChildPartnerPage.completeAddRemoveChildPartnerPage(c.OPTION_ADD_CHILD_OR_PARTNER);
+  await pages.relationshipToChildPartnerPage.completeRelationshipToChildPartnerPage(c.OPTION_MY_CHILD);
+  await pages.theirNamePage.completeChildPartnerNamePage(c.GIVEN_NAME, c.FAMILY_NAME);
+  await pages.theirDateOfBirthPage.completeChildPartnerDateOfBirthPage(c.CHILD_DOB);
+  await pages.theirCountryOfNationalityPage.completeChildPartnerNationalityPage(c.CHILD_NATIONALITY);
+  await pages.evidenceChildPartnerPage.completeEvidenceChildPartnerPage(c.EVIDENCE_UPLOAD_FILE);
+  await saaAssertions.assertChildPartnerAnswers(pages.checkYourAnswersAddChildPartnerPage,
+    c.OPTION_MY_CHILD,
+    c.GIVEN_NAME,
+    c.FAMILY_NAME,
+    c.CHILD_DOB_DISPLAY,
+    c.CHILD_NATIONALITY,
+    c.EVIDENCE_UPLOAD_FILE
+  );
+
+  await pages.checkYourAnswersAddChildPartnerPage.addOrRemoveAnotherChildPartner();
+  await pages.addRemoveChildPartnerPage.completeAddRemoveChildPartnerPage(c.OPTION_REMOVE_CHILD_OR_PARTNER);
+  await pages.reasonForRemovingChildPartnerPage.completeReasonForRemovingChildPartnerPage(c.REASON_FOR_REMOVING_CHILD);
+  await pages.relationshipToChildPartnerPage.completeRelationshipToChildPartnerPage(c.OPTION_MY_CHILD);
+  await pages.theirNamePage.completeChildPartnerNamePage(
+    c.T24_REMOVED_CHILD_GIVEN_NAME,
+    c.T24_REMOVED_CHILD_FAMILY_NAME
+  );
+  await pages.theirDateOfBirthPage.completeChildPartnerDateOfBirthPage(c.T24_REMOVED_CHILD_DOB);
+  await pages.theirCountryOfNationalityPage.completeChildPartnerNationalityPage(c.CHILD_NATIONALITY);
+  await pages.evidenceChildPartnerPage.completeEvidenceChildPartnerPage(c.EVIDENCE_UPLOAD_FILE);
+  await saaAssertions.assertChildPartnerRemoval(
+    pages.checkYourAnswersAddChildPartnerPage,
+    c.REASON_FOR_REMOVING_CHILD
+  );
+  await pages.basePage.clickContinueButton();
+
+  await pages.doYouNeedToSendEvidenceToHelpYourClaimPage
+    .completeDoYouNeedToSendEvidenceToHelpYourClaimPage(c.OPTION_YES);
+  await pages.prepareYourEvidencePage.completePrepareYourEvidencePage();
+  await pages.uploadEvidenceToHelpYourClaimPage.completeUploadEvidenceToHelpYourClaimPage(c.EVIDENCE_UPLOAD_FILE);
+  await pages.violentOrUpsettingImagesPage.completeViolentOrUpsettingImagesPage(c.OPTION_NO);
+  await expect(page).toHaveURL(/\/check-your-answers-evidence\/?(?:\?.*)?$/);
+  await pages.basePage.clickContinueButton();
+
+  await pages.doYouNeedToTellUsSomeoneOnYourClaimHasDiedPage
+    .completeDoYouNeedToTellUsSomeoneOnYourClaimHasDiedPage(c.OPTION_YES);
+  await pages.tellUsAboutThePersonWhoHasDiedPage.completeTellUsAboutThePersonWhoHasDiedPage();
+  await pages.didTheyMakeTheClaimPage.completeDidTheyMakeTheClaimPage(c.OPTION_YES);
+  await pages.theirNamePage.completePersonWhoDiedNamePage(c.GIVEN_NAME, c.FAMILY_NAME);
+  await pages.theirDateOfBirthPage.completePersonWhoDiedDateOfBirthPage(c.DOB_1990);
+  await pages.theirCountryOfNationalityPage.completePersonWhoDiedNationalityPage(c.CHILD_NATIONALITY);
+  await pages.uploadTheDeathCertificatePage.completeUploadTheDeathCertificatePage(c.EVIDENCE_UPLOAD_FILE);
+  await saaAssertions.assertDeathAnswers(pages.checkYourAnswersDeathPage,
+    c.OPTION_YES,
+    c.GIVEN_NAME,
+    c.FAMILY_NAME,
+    c.DOB_1990_DISPLAY,
+    c.CHILD_NATIONALITY,
+    c.EVIDENCE_UPLOAD_FILE
+  );
+  await pages.basePage.clickContinueButton();
+
+  await pages.doYouNeedToDoSomethingElsePage.completeDoYouNeedToDoSomethingElsePage(c.OPTION_NO);
+  await saaAssertions.assertClaimIdentifiers(pages.checkYourAnswersFinalPage,
+    applicationNumber,
+    c.CLAIMANT_DOB_DISPLAY
+  );
+  await saaAssertions.assertFinalAnswers(pages.checkYourAnswersFinalPage, [
+    c.GIVEN_NAME,
+    c.FAMILY_NAME,
+    c.NEW_GIVEN_NAME,
+    c.NEW_FAMILY_NAME,
+    c.SOMEONE_ELSE_NEW_GIVEN_NAME,
+    c.SOMEONE_ELSE_NEW_FAMILY_NAME,
+    c.DOB_1990_DISPLAY,
+    c.UPDATED_EMAIL_ADDRESS,
+    c.T24_REMOVED_CHILD_GIVEN_NAME,
+    c.T24_REMOVED_CHILD_DOB_DISPLAY,
+    c.REASON_FOR_REMOVING_CHILD,
+    c.CHILD_DOB_DISPLAY,
+    c.EVIDENCE_UPLOAD_FILE,
+    c.CHILD_NATIONALITY
+  ]);
+  await pages.checkYourAnswersFinalPage.confirmSubmission();
+  await pages.declarationPage.completeDeclarationPage();
+  await saaAssertions.assertSubmissionConfirmation(pages.submittedPage);
+}
+
+async function completeThirdPartyIdentification(pages: Pages, isHelping: boolean): Promise<string> {
+  const page = pages.basePage.page;
+  const applicationNumber = await completeClaimIdentification(pages);
+  await pages.areYouCompletingTheFormForYouOrSomeoneElsePage
+    .completeAreYouCompletingTheFormForYouOrSomeoneElsePage(c.OPTION_SOMEONE_ELSE);
+  await expect(page).toHaveURL(/\/relationship-to-claimant\/?(?:\?.*)?$/);
+  await selectRadioOptionAndContinue(
+    pages, isHelping ? c.OPTION_SOMEONE_HELPING : c.OPTION_IMMIGRATION_ADVISER
+  );
+  if (isHelping) {
+    await expect(page).toHaveURL(/\/how-you-are-helping\/?(?:\?.*)?$/);
+    await selectRadioOptionAndContinue(pages, c.OPTION_FAMILY_OR_FRIEND);
+  }
+  await expect(page).toHaveURL(/\/helper-details\/?(?:\?.*)?$/);
+  await assertPageAccessibility(pages.basePage.page);
+  await pages.helperDetailsPage.fillDetails({
+    givenName: c.GIVEN_NAME,
+    familyName: c.FAMILY_NAME,
+    organisation: isHelping ? c.FAMILY_ORGANISATION : c.HELPER_ORGANISATION,
+    email: c.SAS_HOF_EMAIL
+  });
+  await pages.basePage.clickContinueButton();
+  await expect(page).toHaveURL(/\/completing-for-someone-else\/?(?:\?.*)?$/);
+  await assertPageAccessibility(pages.basePage.page);
+  await pages.basePage.clickContinueButton();
+  await expect(page).toHaveURL(/\/personal-details\/?(?:\?.*)?$/);
+  await assertPageAccessibility(pages.basePage.page);
+  return applicationNumber;
+}
+
+async function completeThirdPartySubmission(pages: Pages, isHelping: boolean): Promise<void> {
+  const applicationNumber = await completeThirdPartyIdentification(pages, isHelping);
+  const sections = isHelping
+    ? combinedPersonalDetailsJourneys['t14: update all personal details']
+    : ['Nationality'];
+  await pages.doYouNeedToUpdatePersonalDetailsPage
+    .completeDoYouNeedToUpdatePersonalDetailsPage(c.OPTION_YES);
+  await completeCombinedPersonalDetailsJourney(pages, sections);
+  await continueToNextPersonalDetailsSection(pages, sections[sections.length - 1]);
+  if (isHelping) {
+    await pages.providePhotoIdentityPage.completeProvidePhotoIdentityPage(c.EVIDENCE_UPLOAD_FILE);
+  }
+  await pages.doYouNeedToAddOrRemoveAChildOrPartnerAsADependantPage
+    .completeDoYouNeedToAddOrRemoveAChildOrPartnerAsADependantPage(c.OPTION_NO);
+  await pages.doYouNeedToSendEvidenceToHelpYourClaimPage
+    .completeDoYouNeedToSendEvidenceToHelpYourClaimPage(c.OPTION_NO);
+  await pages.doYouNeedToTellUsSomeoneOnYourClaimHasDiedPage
+    .completeDoYouNeedToTellUsSomeoneOnYourClaimHasDiedPage(c.OPTION_NO);
+  await pages.doYouNeedToDoSomethingElsePage.completeDoYouNeedToDoSomethingElsePage(c.OPTION_NO);
+  await saaAssertions.assertClaimIdentifiers(pages.checkYourAnswersFinalPage, applicationNumber, c.CLAIMANT_DOB_DISPLAY);
+  await saaAssertions.assertFieldAnswers(pages.checkYourAnswersFinalPage, {
+    'person-completing-form': c.OPTION_SOMEONE_ELSE,
+    'relationship-to-claimant': isHelping ? c.OPTION_SOMEONE_HELPING : c.OPTION_IMMIGRATION_ADVISER,
+    'helper-given-name': c.GIVEN_NAME,
+    'helper-family-name': c.FAMILY_NAME,
+    'helper-organisation': isHelping ? c.FAMILY_ORGANISATION : c.HELPER_ORGANISATION,
+    'helper-email-address': c.SAS_HOF_EMAIL,
+    'correct-nationality': c.CHILD_NATIONALITY,
+    'reason-nationality-change': c.NATIONALITY_CHANGE_REASON,
+    'add-remove-dependant': c.OPTION_NO,
+    'send-evidence-for-your-claim': c.OPTION_NO,
+    'someone-on-claim-died': c.OPTION_NO,
+    'something-else': c.OPTION_NO
+  });
+  await saaAssertions.assertFinalAnswers(pages.checkYourAnswersFinalPage, [
+    `${c.GIVEN_NAME} ${c.FAMILY_NAME}`,
+    c.OPTION_ENGLISH,
+    c.OPTION_SOMEONE_ELSE,
+    isHelping ? c.OPTION_SOMEONE_HELPING : c.OPTION_IMMIGRATION_ADVISER,
+    isHelping ? c.FAMILY_ORGANISATION : c.HELPER_ORGANISATION,
+    c.SAS_HOF_EMAIL,
+    c.CHILD_NATIONALITY,
+    c.NATIONALITY_CHANGE_REASON,
+    c.EVIDENCE_UPLOAD_FILE
+  ]);
+  if (isHelping) {
+    await saaAssertions.assertFieldAnswers(pages.checkYourAnswersFinalPage, {
+      'how-you-are-helping': c.OPTION_FAMILY_OR_FRIEND,
+      'given-name': `${c.NEW_GIVEN_NAME} ${c.NEW_FAMILY_NAME}`,
+      'old-email-address': c.SAS_HOF_EMAIL,
+      'new-email-address': c.UPDATED_EMAIL_ADDRESS,
+      'old-phone-number': c.OLD_PHONE_NUMBER,
+      'new-phone-number': c.NEW_PHONE_NUMBER
+    });
+    await saaAssertions.assertFinalAnswers(pages.checkYourAnswersFinalPage, [
+      c.OPTION_FAMILY_OR_FRIEND,
+      `${c.NEW_GIVEN_NAME} ${c.NEW_FAMILY_NAME}`,
+      `${c.SOMEONE_ELSE_OLD_GIVEN_NAME} ${c.SOMEONE_ELSE_OLD_FAMILY_NAME}`,
+      `${c.SOMEONE_ELSE_NEW_GIVEN_NAME} ${c.SOMEONE_ELSE_NEW_FAMILY_NAME}`,
+      c.DOB_1990_DISPLAY,
+      c.NEW_HOME_ADDRESS,
+      c.NEW_HOME_CITY,
+      c.NEW_HOME_POSTCODE,
+      c.CHILD_DOB_DISPLAY,
+      c.UPDATED_EMAIL_ADDRESS,
+      c.OLD_PHONE_NUMBER,
+      c.NEW_PHONE_NUMBER
+    ]);
+  }
+  await pages.checkYourAnswersFinalPage.confirmSubmission();
+  await pages.declarationPage.completeDeclarationPage();
+  await saaAssertions.assertSubmissionConfirmation(pages.submittedPage);
+}
+
+async function submitPersonalDetailsJourney(pages: Pages, scenario: string, sections: string[]): Promise<void> {
+  const finalPage = pages.checkYourAnswersFinalPage;
+  await expect(pages.basePage.headerText).toHaveText('Check your answers');
+  await assertPageAccessibility(pages.basePage.page);
+  await assertPageTitle(pages.basePage.page, await finalPage.expectedPageTitle());
+  await continueToNextPersonalDetailsSection(pages, sections[sections.length - 1]);
+  const changesContactDetails = sections.some(section =>
+    ['Address', 'Email address', 'Phone number'].includes(section)
+  );
+  if (changesContactDetails) {
+    await pages.providePhotoIdentityPage.completeProvidePhotoIdentityPage(c.EVIDENCE_UPLOAD_FILE);
+  }
+  await pages.doYouNeedToAddOrRemoveAChildOrPartnerAsADependantPage
+    .completeDoYouNeedToAddOrRemoveAChildOrPartnerAsADependantPage(c.OPTION_NO);
+  await pages.doYouNeedToSendEvidenceToHelpYourClaimPage
+    .completeDoYouNeedToSendEvidenceToHelpYourClaimPage(c.OPTION_NO);
+  await pages.doYouNeedToTellUsSomeoneOnYourClaimHasDiedPage
+    .completeDoYouNeedToTellUsSomeoneOnYourClaimHasDiedPage(c.OPTION_NO);
+  await pages.doYouNeedToDoSomethingElsePage.completeDoYouNeedToDoSomethingElsePage(c.OPTION_NO);
+  await saaAssertions.assertClaimIdentifiers(finalPage,
+    pages.aboutThePersonWhoMadeTheClaimPage.getGeneratedUniqueApplicationNumber(),
+    c.CLAIMANT_DOB_DISPLAY
+  );
+  await saaAssertions.assertFieldAnswers(finalPage, {
+    'claimants-given-name': `${c.GIVEN_NAME} ${c.FAMILY_NAME}`,
+    'claimant-main-language': c.OPTION_ENGLISH,
+    'person-completing-form': c.OPTION_FOR_ME,
+    'who-are-you': c.OPTION_I_AM_THE_PERSON,
+    'change-personal-details': c.OPTION_YES,
+    'add-remove-dependant': c.OPTION_NO,
+    'send-evidence-for-your-claim': c.OPTION_NO,
+    'someone-on-claim-died': c.OPTION_NO,
+    'something-else': c.OPTION_NO
+  });
+  const sectionAnswers: Record<string, Record<string, string>> = {
+    Name: {
+      'do-you-need-to-change-your-name': c.OPTION_YES,
+      'reason-name-change': 'An error',
+      'given-name': `${c.NEW_GIVEN_NAME} ${c.NEW_FAMILY_NAME}`,
+      'documents-new-name': c.EVIDENCE_UPLOAD_FILE,
+      'change-someone-elses-name': c.OPTION_YES
+    },
+    'Date of Birth': {
+      'change-your-date-of-birth': c.OPTION_YES,
+      'correct-date-of-birth': c.CLAIMANT_DOB_DISPLAY,
+      'documents-new-dob': c.EVIDENCE_UPLOAD_FILE,
+      'change-someone-else-date-of-birth': c.OPTION_NO
+    },
+    Nationality: {
+      'nationality-change': c.OPTION_YES,
+      'correct-nationality': c.CHILD_NATIONALITY,
+      'reason-nationality-change': c.NATIONALITY_CHANGE_REASON,
+      'documents-nationality': c.EVIDENCE_UPLOAD_FILE,
+      'change-someone-else-nationality': c.OPTION_NO
+    },
+    'Email address': {
+      'old-email-address': c.SAS_HOF_EMAIL,
+      'new-email-address': c.UPDATED_EMAIL_ADDRESS,
+      'confirm-new-email-address': c.UPDATED_EMAIL_ADDRESS
+    },
+    'Phone number': {
+      'your-phone-number': c.OPTION_YES,
+      'old-phone-number': c.OLD_PHONE_NUMBER,
+      'new-phone-number': c.NEW_PHONE_NUMBER,
+      'confirm-new-phone-number': c.NEW_PHONE_NUMBER
+    }
+  };
+  for (const section of sections) {
+    if (section === 'Address') {
+      const contactAddressOnly = scenario === 't20: update personal details-change contact address without moving';
+      await saaAssertions.assertFieldAnswers(finalPage, { 'change-uk-address': contactAddressOnly ? c.OPTION_NO : c.OPTION_YES });
+      if (contactAddressOnly) {
+        await saaAssertions.assertLabelAnswer(finalPage, 'Where should we send the letters?',
+          [c.ADDRESS_LINE_1, c.TOWN_OR_CITY, c.POSTCODE].join('\n'));
+        await saaAssertions.assertLabelAnswer(finalPage, 'Full name', c.FULL_NAME);
+        await saaAssertions.assertLabelAnswer(finalPage, 'Why do you need us to send letters to a different address?',
+          c.CONTACT_ADDRESS_CHANGE_REASON);
+      } else {
+        await saaAssertions.assertLabelAnswer(finalPage, 'UK address where you live now',
+          [c.NEW_HOME_ADDRESS, c.NEW_HOME_CITY, c.NEW_HOME_POSTCODE].join('\n'));
+        await saaAssertions.assertLabelAnswer(finalPage, 'When did you move to this address?', c.CHILD_DOB_DISPLAY);
+        await saaAssertions.assertLabelAnswer(finalPage, 'Can we send letters to this address?', c.OPTION_YES);
+      }
+    } else {
+      await saaAssertions.assertFieldAnswers(finalPage, sectionAnswers[section]);
+    }
+  }
+  if (sections.includes('Name')) {
+    await saaAssertions.assertFinalAnswers(finalPage, [
+      `${c.SOMEONE_ELSE_OLD_GIVEN_NAME} ${c.SOMEONE_ELSE_OLD_FAMILY_NAME}`,
+      `${c.SOMEONE_ELSE_NEW_GIVEN_NAME} ${c.SOMEONE_ELSE_NEW_FAMILY_NAME}`,
+      c.OPTION_MY_CHILD
+    ]);
+  }
+  if (changesContactDetails) {
+    await saaAssertions.assertFieldAnswers(finalPage, { 'documents-update-contact': c.EVIDENCE_UPLOAD_FILE });
+  }
+  if (scenario === 't17: update personal details-skip name changes and update nationality') {
+    await saaAssertions.assertFieldsAbsent(finalPage, ['given-name', 'documents-new-name', 'someoneelsenewname']);
+  }
+  if (scenario === 't18: update personal details-skip nationality changes and update email') {
+    await saaAssertions.assertFieldsAbsent(finalPage, ['correct-nationality', 'documents-nationality', 'someoneelsenewnationality']);
+  }
+  await assertPageAccessibility(finalPage.page);
+  await finalPage.confirmSubmission();
+  await pages.declarationPage.completeDeclarationPage();
+  await saaAssertions.assertSubmissionConfirmation(pages.submittedPage);
+}
+
+async function submitClaimInformationJourney(
+  pages: Pages, section: 'Evidence' | 'Add dependant' | 'Remove dependant' | 'Death'
+): Promise<void> {
+  const finalPage = pages.checkYourAnswersFinalPage;
+  const isDependant = section === 'Add dependant' || section === 'Remove dependant';
+  const isEvidence = section === 'Evidence';
+  const isDeath = section === 'Death';
+  await expect(pages.basePage.headerText).toHaveText('Check your answers');
+  await assertPageAccessibility(pages.basePage.page);
+  await assertPageTitle(pages.basePage.page, await finalPage.expectedPageTitle());
+  await pages.basePage.clickContinueButton();
+  if (isDependant) {
+    await pages.doYouNeedToSendEvidenceToHelpYourClaimPage
+      .completeDoYouNeedToSendEvidenceToHelpYourClaimPage(c.OPTION_NO);
+  }
+  if (!isDeath) {
+    await pages.doYouNeedToTellUsSomeoneOnYourClaimHasDiedPage
+      .completeDoYouNeedToTellUsSomeoneOnYourClaimHasDiedPage(c.OPTION_NO);
+  }
+  await pages.doYouNeedToDoSomethingElsePage.completeDoYouNeedToDoSomethingElsePage(c.OPTION_NO);
+  await saaAssertions.assertClaimIdentifiers(finalPage,
+    pages.aboutThePersonWhoMadeTheClaimPage.getGeneratedUniqueApplicationNumber(),
+    c.CLAIMANT_DOB_DISPLAY
+  );
+  await saaAssertions.assertFieldAnswers(finalPage, {
+    'claimants-given-name': `${c.GIVEN_NAME} ${c.FAMILY_NAME}`,
+    'claimant-main-language': c.OPTION_ENGLISH,
+    'person-completing-form': c.OPTION_FOR_ME,
+    'who-are-you': c.OPTION_I_AM_THE_PERSON,
+    'change-personal-details': c.OPTION_NO,
+    'add-remove-dependant': isDependant ? c.OPTION_YES : c.OPTION_NO,
+    'send-evidence-for-your-claim': isEvidence ? c.OPTION_YES : c.OPTION_NO,
+    'someone-on-claim-died': isDeath ? c.OPTION_YES : c.OPTION_NO,
+    'something-else': c.OPTION_NO
+  });
+  if (isEvidence) {
+    await saaAssertions.assertFieldAnswers(finalPage, {
+      'documents-help-your-claim': c.EVIDENCE_UPLOAD_FILE,
+      'evidence-violent-or-upsetting': c.OPTION_NO
+    });
+  } else {
+    await saaAssertions.assertLabelAnswer(finalPage, 'Their name', `${c.GIVEN_NAME} ${c.FAMILY_NAME}`);
+    await saaAssertions.assertLabelAnswer(finalPage, 'Their date of birth',
+      isDeath ? c.CLAIMANT_DOB_DISPLAY : c.CHILD_DOB_DISPLAY);
+    await saaAssertions.assertLabelAnswer(finalPage, 'Their country of nationality', c.CHILD_NATIONALITY);
+    await saaAssertions.assertLabelAnswer(finalPage, 'Files uploaded', c.EVIDENCE_UPLOAD_FILE);
+    if (isDeath) {
+      await saaAssertions.assertLabelAnswer(finalPage, 'Did they make the claim?', c.OPTION_YES);
+    } else {
+      await saaAssertions.assertLabelAnswer(finalPage, 'How are they related to you?', c.OPTION_MY_CHILD);
+      await expect(finalPage.getSummaryLabelLocator(
+        section === 'Remove dependant'
+          ? /^Remove a child or partner as a dependant$/
+          : /^Add a child or partner as a dependant$/
+      )).toBeVisible();
+      if (section === 'Remove dependant') {
+        await saaAssertions.assertLabelAnswer(finalPage, 'Why are you removing them?', c.REASON_FOR_REMOVING_CHILD);
+      }
+    }
+  }
+  await assertPageAccessibility(finalPage.page);
+  await finalPage.confirmSubmission();
+  await pages.declarationPage.completeDeclarationPage();
+  await saaAssertions.assertSubmissionConfirmation(pages.submittedPage);
+}
+
 
 Given('I visit the streamlined asylum admin page', async ({ pages }) => {
   await pages.sendInformationForYourAsylumClaimPage.navigateToUrl();
@@ -231,7 +615,18 @@ Given('I visit the streamlined asylum admin page', async ({ pages }) => {
 
 
 When('I complete the SAA journey pertaining to {string}', async ({ pages }, scenario: string) => {
-  await pages.sendInformationForYourAsylumClaimPage.completecompleteSendInformationForYourAsylumClaimPage();
+  await pages.sendInformationForYourAsylumClaimPage.completeSendInformationForYourAsylumClaimPage();
+
+  if (scenario.toLowerCase() === 't24: submission flow 1') {
+    await completeSubmissionFlow1(pages);
+    return;
+  }
+
+  if (scenario.toLowerCase() === 't25: submission flow 2' ||
+      scenario.toLowerCase() === 't26: submission flow 3') {
+    await completeThirdPartySubmission(pages, scenario.toLowerCase() === 't26: submission flow 3');
+    return;
+  }
 
   switch (scenario.toLowerCase()) {
     case "t1: evidence submitted":
@@ -316,11 +711,11 @@ When('I complete the SAA journey pertaining to {string}', async ({ pages }, scen
         await pages.theirDateOfBirthPage.completeChildPartnerDateOfBirthPage(c.CHILD_DOB);
         await pages.theirCountryOfNationalityPage.completeChildPartnerNationalityPage(c.CHILD_NATIONALITY);
         await pages.evidenceChildPartnerPage.completeEvidenceChildPartnerPage(c.EVIDENCE_UPLOAD_FILE);
-        await pages.checkYourAnswersAddChildPartnerPage.assertChildPartnerAnswers(
+        await saaAssertions.assertChildPartnerAnswers(pages.checkYourAnswersAddChildPartnerPage,
           c.OPTION_MY_CHILD, c.GIVEN_NAME, c.FAMILY_NAME, c.CHILD_DOB_DISPLAY, c.CHILD_NATIONALITY, c.EVIDENCE_UPLOAD_FILE
         );
         if (isRemoveChild) {
-          await pages.checkYourAnswersAddChildPartnerPage.assertChildPartnerRemoval(c.REASON_FOR_REMOVING_CHILD);
+          await saaAssertions.assertChildPartnerRemoval(pages.checkYourAnswersAddChildPartnerPage, c.REASON_FOR_REMOVING_CHILD);
         }
         break;
       }
@@ -333,27 +728,7 @@ When('I complete the SAA journey pertaining to {string}', async ({ pages }, scen
     case "t22: authentication and identification - immigration adviser":
     case "t23: authentication and identification - someone else": {
       const isHelping = scenario.toLowerCase() === "t23: authentication and identification - someone else";
-      const page = pages.basePage.page;
-      await completeClaimIdentification(pages);
-      await pages.areYouCompletingTheFormForYouOrSomeoneElsePage.completeAreYouCompletingTheFormForYouOrSomeoneElsePage('Someone else');
-      await expect(page).toHaveURL(/\/relationship-to-claimant\/?(?:\?.*)?$/);
-      await selectRadioOptionAndContinue(pages, isHelping ? 'Someone helping them' : 'Immigration adviser');
-      if (isHelping) {
-        await expect(page).toHaveURL(/\/how-you-are-helping\/?(?:\?.*)?$/);
-        await selectRadioOptionAndContinue(pages, 'Family member or friend');
-      }
-      await expect(page).toHaveURL(/\/helper-details\/?(?:\?.*)?$/);
-      await pages.basePage.assertAccessibility();
-      await page.locator('#helper-given-name').fill(c.GIVEN_NAME);
-      await page.locator('#helper-family-name').fill(c.FAMILY_NAME);
-      await page.locator('#helper-organisation').fill(isHelping ? 'Family' : 'Test organisation');
-      await page.locator('#helper-email-address').fill(c.SAS_HOF_EMAIL);
-      await pages.basePage.clickContinueButton();
-      await expect(page).toHaveURL(/\/completing-for-someone-else\/?(?:\?.*)?$/);
-      await pages.basePage.assertAccessibility();
-      await pages.basePage.clickContinueButton();
-      await expect(page).toHaveURL(/\/personal-details\/?(?:\?.*)?$/);
-      await pages.basePage.assertAccessibility();
+      await completeThirdPartyIdentification(pages, isHelping);
       break;
     }
     case "t2: no evidence required":
@@ -384,7 +759,7 @@ When('I complete the SAA journey pertaining to {string}', async ({ pages }, scen
         await pages.theirDateOfBirthPage.completePersonWhoDiedDateOfBirthPage(c.DOB_1990);
         await pages.theirCountryOfNationalityPage.completePersonWhoDiedNationalityPage(c.CHILD_NATIONALITY);
         await pages.uploadTheDeathCertificatePage.completeUploadTheDeathCertificatePage(c.EVIDENCE_UPLOAD_FILE);
-        await pages.checkYourAnswersDeathPage.assertDeathAnswers(
+        await saaAssertions.assertDeathAnswers(pages.checkYourAnswersDeathPage,
           c.OPTION_YES, c.GIVEN_NAME, c.FAMILY_NAME, c.DOB_1990_DISPLAY, c.CHILD_NATIONALITY, c.EVIDENCE_UPLOAD_FILE
         );
         break;
@@ -398,6 +773,24 @@ When('I complete the SAA journey pertaining to {string}', async ({ pages }, scen
     default:
       throw new Error(`Invalid scenario: ${scenario}`);
   }
+  const submissionSections = personalDetailsSubmissionJourneys[scenario.toLowerCase()];
+  if (submissionSections) {
+    await submitPersonalDetailsJourney(pages, scenario.toLowerCase(), submissionSections);
+  }
+  switch (scenario.toLowerCase()) {
+    case 't1: evidence submitted':
+      await submitClaimInformationJourney(pages, 'Evidence');
+      break;
+    case 't5: add a child as a dependant':
+      await submitClaimInformationJourney(pages, 'Add dependant');
+      break;
+    case 't6: remove a child as a dependant':
+      await submitClaimInformationJourney(pages, 'Remove dependant');
+      break;
+    case 't7: report a death':
+      await submitClaimInformationJourney(pages, 'Death');
+      break;
+  }
 });
 
 Then('I should be on {string} page', async ({ pages }, expectedPageHeaderText: string) => {
@@ -406,7 +799,7 @@ Then('I should be on {string} page', async ({ pages }, expectedPageHeaderText: s
 });
 
 Then('the contact us by email page should pass accessibility and title checks', async ({ pages }) => {
-  await pages.contactUsByEmailPage.assertAccessibilityAndPageTitleForContactUsByEmailPage();
+  await saaAssertions.assertContactUsByEmailPage(pages.contactUsByEmailPage);
 });
 
 When('I answer {string} to the decision on the asylum claim', async ({ pages }, answer: string) => {
@@ -415,12 +808,12 @@ When('I answer {string} to the decision on the asylum claim', async ({ pages }, 
 
 Then('the cannot use form page should pass accessibility and title checks', async ({ pages }) => {
   await expect(pages.basePage.page).toHaveURL(/\/cannot-use-form\/?(?:\?.*)?$/);
-  await pages.basePage.assertAccessibility();
-  await pages.basePage.assertPageTitle(pages.basePage.page, 'You cannot use this form – Send information for your asylum claim – GOV.UK');
+  await assertPageAccessibility(pages.basePage.page);
+  await assertPageTitle(pages.basePage.page, 'You cannot use this form – Send information for your asylum claim – GOV.UK');
 });
 
 Then('I should see the text {string}', async ({ pages }, text: string) => {
-  await expect(pages.basePage.page.getByText(text, { exact: true })).toBeVisible();
+  await expect(pages.basePage.getTextLocator(text)).toBeVisible();
 });
 
 
@@ -430,12 +823,12 @@ Then('I should see the text {string}', async ({ pages }, text: string) => {
 
 
 When('I choose to navigate to {string} page', async ({ pages }, pageName: string) => {
-  await pages.sendInformationForYourAsylumClaimPage.completecompleteSendInformationForYourAsylumClaimPage();
+  await pages.sendInformationForYourAsylumClaimPage.completeSendInformationForYourAsylumClaimPage();
 
   switch (pageName.toLowerCase()) {
     case "about the person who made the claim": {
       await pages.whatYouNeedBeforeYouStartPage.completeWhatYouNeedBeforeYouStartPage();
-      await pages.aboutThePersonWhoMadeTheClaimPage.assertPageTitle(
+      await assertPageTitle(
         pages.basePage.page,
         await pages.aboutThePersonWhoMadeTheClaimPage.expectedPageTitle()
       );
@@ -451,7 +844,7 @@ When('I select continue', async ({ pages }) => {
 });
 
 When('I navigate to the person completing the form page', async ({ pages }) => {
-  await pages.sendInformationForYourAsylumClaimPage.completecompleteSendInformationForYourAsylumClaimPage();
+  await pages.sendInformationForYourAsylumClaimPage.completeSendInformationForYourAsylumClaimPage();
   await completeClaimIdentification(pages);
 });
 
@@ -468,40 +861,7 @@ When('I choose {string} as how I am helping', async ({ pages }, answer: string) 
 });
 
 When('I submit helper details with {string} values', async ({ pages }, values: string) => {
-  const page = pages.basePage.page;
-  let givenName = c.GIVEN_NAME;
-  let familyName = c.FAMILY_NAME;
-  let organisation = 'Family';
-  let email = c.SAS_HOF_EMAIL;
-
-  switch (values) {
-    case 'numbers':
-      givenName = '123';
-      familyName = '456';
-      break;
-    case 'URLs':
-      givenName = 'https://example.com';
-      familyName = 'https://example.com';
-      organisation = 'https://example.com';
-      break;
-    case 'too long':
-      givenName = 'a'.repeat(256);
-      familyName = 'b'.repeat(256);
-      organisation = 'c'.repeat(256);
-      break;
-    case 'invalid email':
-      email = 'invalid email';
-      break;
-    case 'valid':
-      break;
-    default:
-      throw new Error(`Invalid helper details values: ${values}`);
-  }
-
-  await page.locator('#helper-given-name').fill(givenName);
-  await page.locator('#helper-family-name').fill(familyName);
-  await page.locator('#helper-organisation').fill(organisation);
-  await page.locator('#helper-email-address').fill(email);
+  await pages.helperDetailsPage.fillDetails(c.helperDetailsForValidationCase(values));
   await pages.basePage.clickContinueButton();
 });
 
@@ -586,15 +946,17 @@ When('I select the {string} personal details section', async ({ pages }, section
 });
 
 When('I complete the {string} page with {string} and {string}', async ({ pages }, pageName: string, givenName: string, familyName: string) => {
+  const resolvedGivenName = c.validationInput(givenName);
+  const resolvedFamilyName = c.validationInput(familyName);
   switch (pageName.toLowerCase()) {
     case "claimant's name":
-      await pages.claimantsNamePage.completeClaimantsNamePage(givenName, familyName);
+      await pages.claimantsNamePage.completeClaimantsNamePage(resolvedGivenName, resolvedFamilyName);
       break;
     case "their name":
-      await pages.theirNamePage.completeChildPartnerNamePage(givenName, familyName);
+      await pages.theirNamePage.completeChildPartnerNamePage(resolvedGivenName, resolvedFamilyName);
       break;
     case "person who died's name":
-      await pages.theirNamePage.completePersonWhoDiedNamePage(givenName, familyName);
+      await pages.theirNamePage.completePersonWhoDiedNamePage(resolvedGivenName, resolvedFamilyName);
       break;
     default:
       throw new Error(`Invalid scenario: ${pageName}`);
@@ -602,15 +964,21 @@ When('I complete the {string} page with {string} and {string}', async ({ pages }
 });
 
 When('I submit claimant names exceeding 255 characters', async ({ pages }) => {
-  await pages.claimantsNamePage.completeClaimantsNamePage('a'.repeat(256), 'b'.repeat(256));
+  await pages.claimantsNamePage.completeClaimantsNamePage(
+    c.validationInput('overlong-given-name'),
+    c.validationInput('overlong-family-name')
+  );
 });
 
 When('I submit claimant application number {string} and date of birth {string}', async ({ pages }, applicationNumber: string, dateOfBirth: string) => {
-  await pages.aboutThePersonWhoMadeTheClaimPage.completeAboutThePersonWhoMadeTheClaimPage(applicationNumber, dateOfBirth);
+  await pages.aboutThePersonWhoMadeTheClaimPage.completeAboutThePersonWhoMadeTheClaimPage(
+    c.validationInput(applicationNumber),
+    c.validationInput(dateOfBirth)
+  );
 });
 
 When('I submit {string} as my email address', async ({ pages }, emailAddress: string) => {
-  await pages.whatIsYourEmailAddressPage.completeWhatIsYourEmailAddressPage(emailAddress);
+  await pages.whatIsYourEmailAddressPage.completeWhatIsYourEmailAddressPage(c.validationInput(emailAddress));
 });
 
 When('I submit my email address without entering it', async ({ pages }) => {
@@ -618,7 +986,7 @@ When('I submit my email address without entering it', async ({ pages }) => {
 });
 
 When('I submit day {string} as their date of birth', async ({ pages }, day: string) => {
-  await pages.theirDateOfBirthPage.submitDayOnlyForChildPartnerDateOfBirthPage(day);
+  await pages.theirDateOfBirthPage.submitDayOnlyForChildPartnerDateOfBirthPage(c.validationInput(day));
 });
 
 Then('I should see {string} error message displayed', async ({ pages }, expectedErrorMessage: string) => {
@@ -639,5 +1007,5 @@ Then('I should see {string} error summary', async ({ pages }, expectedErrorMessa
 });
 
 Then('I should see {string} link to {string}', async ({ pages }, linkText: string, expectedUrl: string) => {
-  await pages.basePage.assertLinkDisplayed(linkText, expectedUrl);
+  await saaAssertions.assertLinkDisplayed(pages.basePage, linkText, expectedUrl);
 });

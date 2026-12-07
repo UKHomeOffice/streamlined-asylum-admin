@@ -26,8 +26,6 @@ export class AboutThePersonWhoMadeTheClaimPage extends BasePage {
   }
 
   async completeAboutThePersonWhoMadeTheClaimPage(uniqueApplicationNumber: string, dob: string): Promise<void> {
-    await this.assertAccessibility();
-    await this.assertPageTitle(this.page, await this.expectedPageTitle());
 
     await this.type(this.uniqueApplicationNo, uniqueApplicationNumber);
     await this.enterDateOrDob(dob);

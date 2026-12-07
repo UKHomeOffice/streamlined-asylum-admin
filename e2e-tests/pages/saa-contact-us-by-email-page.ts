@@ -1,4 +1,4 @@
-import { type Locator, type Page, expect } from '@playwright/test';
+import { type Locator, type Page } from '@playwright/test';
 import { BasePage } from './base-page';
 
 export class ContactUsByEmailPage extends BasePage {
@@ -22,8 +22,4 @@ export class ContactUsByEmailPage extends BasePage {
       : 'You should contact the Home Office a different way – Send information for your asylum claim – GOV.UK';
   }
 
-  async assertAccessibilityAndPageTitleForContactUsByEmailPage(): Promise<void> {
-    await this.assertAccessibility();
-    await this.assertPageTitle(this.page, await this.expectedPageTitle());
-  }
 }

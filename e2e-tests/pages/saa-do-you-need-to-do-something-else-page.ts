@@ -15,8 +15,6 @@ export class DoYouNeedToDoSomethingElsePage extends BasePage {
   }
 
   async completeDoYouNeedToDoSomethingElsePage(answer: string): Promise<void> {
-    await this.assertAccessibility();
-    await this.assertPageTitle(this.page, await this.expectedPageTitle());
 
     await this.selectRadioOptionWithText(answer);
     await this.clickContinueButton();

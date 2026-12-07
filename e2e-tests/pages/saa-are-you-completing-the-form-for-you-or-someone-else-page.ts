@@ -15,8 +15,6 @@ export class AreYouCompletingTheFormForYouOrSomeoneElsePage extends BasePage {
   }
 
   async completeAreYouCompletingTheFormForYouOrSomeoneElsePage(answer: string): Promise<void> {
-    await this.assertAccessibility();
-    await this.assertPageTitle(this.page, await this.expectedPageTitle());
 
     await this.selectRadioOptionWithText(answer);
     await this.clickContinueButton();

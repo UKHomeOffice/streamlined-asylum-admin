@@ -1,5 +1,4 @@
-import { Page, Locator, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import { Page, Locator } from '@playwright/test';
 import path from 'path';
 import { randomInt } from 'node:crypto';
 
@@ -11,6 +10,9 @@ export class BasePage {
     readonly continueButton: Locator;
     readonly thereIsAProblemText: Locator;
     readonly errorSummaryList: Locator;
+    readonly uploadFileInput: Locator;
+    readonly uploadedDocumentLink: Locator;
+    readonly fileUploadContinueButton: Locator;
 
     constructor(page: Page) {
         this.page = page;
@@ -18,31 +20,10 @@ export class BasePage {
         this.continueButton = page.locator("input[value='Continue']");
         this.thereIsAProblemText = page.locator('#error-summary-title');
         this.errorSummaryList = page.locator("[class='govuk-list govuk-error-summary__list']");
-    }
-
-    // Assertion page title
-    async assertPageTitle(page: Page, title: string) {
-        await expect(page).toHaveTitle(title);
-    }
-
-    async assertAccessibility() {
-        const results = await this.scanForAccessibilityIssues();
-        // Record violations without stopping the test; it still fails in the final report.That what the expect.soft does.
-        // Format violation details as JSON with two-space indentation for readability.
-        expect.soft(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
-    }
-
-    async scanForAccessibilityIssues() {
-        await this.page.waitForLoadState('load');
-        await expect(this.headerText).toBeVisible();
-
-        return new AxeBuilder({ page: this.page })
-            .setLegacyMode()
-            .withTags([
-                'wcag2a',
-                'wcag2aa',
-            ])
-            .analyze();
+        this.uploadFileInput = page.locator('input[type="file"]').first();
+        this.uploadedDocumentLink = page.locator('#uploaded-documents a').first();
+        this.fileUploadContinueButton = page.locator("form[name='file-upload-form']")
+            .getByRole('button', { name: 'Continue', exact: true });
     }
 
     // Generic click
@@ -58,6 +39,12 @@ export class BasePage {
 
     async clickContinueButton() {
         await this.click(this.continueButton);
+    }
+
+    async uploadFileAndContinue(fileName: string): Promise<void> {
+        await this.uploadFileInput.setInputFiles(this.getUploadFilePath(fileName));
+        await this.uploadedDocumentLink.waitFor({ state: 'visible' });
+        await this.fileUploadContinueButton.click();
     }
 
     async selectCheckboxOptionWithText(optionText: string) {
@@ -172,10 +159,8 @@ export class BasePage {
         return await page.getByRole('link', { name: linkText }).isVisible();
     }
 
-    async assertLinkDisplayed(text: string, url: string): Promise<void> {
-        const link = this.page.getByRole('link', { name: text, exact: true });
-        await expect(link).toBeVisible();
-        await expect(link).toHaveAttribute('href', url);
+    getLinkLocator(text: string): Locator {
+        return this.page.getByRole('link', { name: text, exact: true });
     }
 
     async getUrlForLinkText(page: Page, linkText: string): Promise<string | null> {
@@ -188,6 +173,10 @@ export class BasePage {
 
     async getErrorSummaryListText(): Promise<string | null> {
         return await this.errorSummaryList.textContent();
+    }
+
+    getTextLocator(text: string): Locator {
+        return this.page.getByText(text, { exact: true });
     }
 
 }
