@@ -51,6 +51,13 @@ export class CheckYourAnswersFinalPage extends BasePage {
   }
 
   getFieldChangeLinkLocator(field: string): Locator {
-    return this.page.locator(`a[id^="${field}-change"]`);
+    const aggregateRoutes: Record<string, string> = {
+      someoneelsenewname: '/check-your-answers-someone-else-name',
+      someoneelsenewnationality: '/check-your-answers-someone-else-nationality'
+    };
+    const aggregateRoute = aggregateRoutes[field];
+    return aggregateRoute
+      ? this.page.locator(`.confirm-row a[href$="${aggregateRoute}"]`)
+      : this.page.locator(`a[id^="${field}-change"]`);
   }
 }
