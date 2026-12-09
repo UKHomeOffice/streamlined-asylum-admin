@@ -302,7 +302,4 @@ Tear down deployments created with the old `dependabot-pr-...` rewrite before
 adopting the updated deployment script; otherwise they need manual cleanup
 under their original resource names.
 
-The workflow uses `pull_request_target`, so the guard must be merged into
-`master` before it takes effect. Existing failed runs remain failed; a new
-supported PR event (such as closing and reopening the PR) is needed to evaluate
-the updated guard.
+The workflow uses `pull_request`, because GitHub blocks `pull_request_target` on public repositories by default. Dependabot-triggered runs can only read Dependabot secrets, so `DEPENDABOT_APPROVER_APP_ID` and `DEPENDABOT_APPROVER_PRIVATE_KEY` must be stored under Settings → Secrets and variables → Dependabot. Existing failed runs remain failed; a new supported PR event (such as closing and reopening the PR) is needed to evaluate the updated guard.
