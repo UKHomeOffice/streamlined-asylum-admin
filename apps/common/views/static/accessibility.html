@@ -1,17 +1,8 @@
-{{<layout}}
-
-    {{$propositionHeader}}
-        {{> partials-navigation}}
-    {{/propositionHeader}}
-
-    {{$header}}
-        {{header}}
-    {{/header}}
-
-    {{$pageTitle}}{{#t}}accessibility.page-title{{/t}}{{/pageTitle}}
-
-    {{$content}}
-        Accessibility content placeholder
-    {{/content}}
-
-{{/layout}}
+{{<partials-page}}
+  {{$pageTitle}}
+   {{#t}}pages.accessibility.title{{/t}} &ndash; {{#t}}journey.serviceName{{/t}} &ndash; GOV.UK
+  {{/pageTitle}}
+  {{$page-content}}
+    {{#markdown}}accessibility{{/markdown}}
+  {{/page-content}}
+{{/partials-page}}

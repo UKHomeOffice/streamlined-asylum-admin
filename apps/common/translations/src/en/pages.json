@@ -22,5 +22,8 @@
   },
   "session-ended": {
     "header": "Your session has ended"
+  },
+  "accessibility": {
+    "title": "Accessibility statement"
   }
 }
