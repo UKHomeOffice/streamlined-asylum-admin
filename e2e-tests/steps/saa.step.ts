@@ -65,9 +65,7 @@ async function uploadEvidenceAndContinue(pages: Pages): Promise<void> {
 }
 
 async function selectPersonalDetailsSections(pages: Pages, sections: string[]): Promise<void> {
-  await assertPageAccessibility(pages.basePage.page);
-  await pages.personalDetailsPage.selectSections(sections);
-  await pages.basePage.clickContinueButton();
+  await pages.personalDetailsPage.completeSectionSelection(sections);
 }
 
 async function completePersonalDetailsNameChangeJourney(pages: Pages): Promise<void> {
@@ -75,9 +73,7 @@ async function completePersonalDetailsNameChangeJourney(pages: Pages): Promise<v
   await selectRadioOptionAndContinue(pages, c.OPTION_YES);
   await selectRadioOptionAndContinue(pages, 'An error');
 
-  await assertPageAccessibility(pages.basePage.page);
-  await pages.personalDetailsPage.fillNameChange(c.NEW_GIVEN_NAME, c.NEW_FAMILY_NAME);
-  await pages.basePage.clickContinueButton();
+  await pages.personalDetailsPage.completeNameChange(c.NEW_GIVEN_NAME, c.NEW_FAMILY_NAME);
   await uploadEvidenceAndContinue(pages);
 
   await assertPageAccessibility(pages.basePage.page);
@@ -86,14 +82,12 @@ async function completePersonalDetailsNameChangeJourney(pages: Pages): Promise<v
   await selectRadioOptionAndContinue(pages, c.OPTION_MY_CHILD);
   await selectRadioOptionAndContinue(pages, 'An error');
 
-  await assertPageAccessibility(pages.basePage.page);
-  await pages.personalDetailsPage.fillSomeoneElseNameChange(
+  await pages.personalDetailsPage.completeSomeoneElseNameChange(
     c.SOMEONE_ELSE_OLD_GIVEN_NAME,
     c.SOMEONE_ELSE_OLD_FAMILY_NAME,
     c.SOMEONE_ELSE_NEW_GIVEN_NAME,
     c.SOMEONE_ELSE_NEW_FAMILY_NAME
   );
-  await pages.basePage.clickContinueButton();
   await uploadEvidenceAndContinue(pages);
 }
 
@@ -108,39 +102,28 @@ async function completePersonalDetailsJourney(pages: Pages, section: string): Pr
       break;
     case 'Nationality': {
       await selectRadioOptionAndContinue(pages, c.OPTION_YES);
-      await assertPageAccessibility(pages.basePage.page);
-      await pages.personalDetailsPage.selectNationality(c.CHILD_NATIONALITY);
-      await pages.basePage.clickContinueButton();
-      await assertPageAccessibility(pages.basePage.page);
-      await pages.personalDetailsPage.fillNationalityChangeReason(c.NATIONALITY_CHANGE_REASON);
-      await pages.basePage.clickContinueButton();
+      await pages.personalDetailsPage.completeNationalitySelection(c.CHILD_NATIONALITY);
+      await pages.personalDetailsPage.completeNationalityChangeReason(c.NATIONALITY_CHANGE_REASON);
       await uploadEvidenceAndContinue(pages);
       break;
     }
     case 'Address':
       await selectRadioOptionAndContinue(pages, c.OPTION_YES);
-      await assertPageAccessibility(pages.basePage.page);
-      await pages.personalDetailsPage.fillHomeAddress(
+      await pages.personalDetailsPage.completeHomeAddressChange(
         c.NEW_HOME_ADDRESS,
         '',
         c.NEW_HOME_CITY,
-        c.NEW_HOME_POSTCODE
+        c.NEW_HOME_POSTCODE,
+        c.CHILD_DOB,
+        c.OPTION_YES
       );
-      await pages.basePage.enterDateOrDob(c.CHILD_DOB);
-      await pages.basePage.selectRadioOptionWithText(c.OPTION_YES);
-      await pages.basePage.clickContinueButton();
       break;
     case 'Email address':
-      await assertPageAccessibility(pages.basePage.page);
-      await pages.personalDetailsPage.fillEmailAddressChange(c.SAS_HOF_EMAIL, c.UPDATED_EMAIL_ADDRESS);
-      await pages.basePage.clickContinueButton();
+      await pages.personalDetailsPage.completeEmailAddressChange(c.SAS_HOF_EMAIL, c.UPDATED_EMAIL_ADDRESS);
       break;
     case 'Phone number':
-      await pages.basePage.selectRadioOptionWithText(c.OPTION_YES);
-      await pages.basePage.clickContinueButton();
-      await assertPageAccessibility(pages.basePage.page);
-      await pages.personalDetailsPage.fillPhoneNumberChange(c.OLD_PHONE_NUMBER, c.NEW_PHONE_NUMBER);
-      await pages.basePage.clickContinueButton();
+      await pages.personalDetailsPage.completePhoneNumberOptIn(c.OPTION_YES);
+      await pages.personalDetailsPage.completePhoneNumberChange(c.OLD_PHONE_NUMBER, c.NEW_PHONE_NUMBER);
       break;
     default:
       throw new Error(`Unsupported personal details section: ${section}`);
@@ -202,18 +185,13 @@ async function completeAddressNoHomeChangeJourney(pages: Pages, changeContactAdd
     return;
   }
 
-  await assertPageAccessibility(pages.basePage.page);
-  await pages.personalDetailsPage.fillContactAddressReason(c.CONTACT_ADDRESS_CHANGE_REASON);
-  await pages.basePage.clickContinueButton();
-
-  await assertPageAccessibility(pages.basePage.page);
-  await pages.personalDetailsPage.fillContactAddress(
+  await pages.personalDetailsPage.completeContactAddressReason(c.CONTACT_ADDRESS_CHANGE_REASON);
+  await pages.personalDetailsPage.completeContactAddress(
     c.FULL_NAME,
     c.ADDRESS_LINE_1,
     c.TOWN_OR_CITY,
     c.POSTCODE
   );
-  await pages.basePage.clickContinueButton();
 }
 
 async function completeClaimIdentification(pages: Pages): Promise<string> {

@@ -53,18 +53,20 @@ export class PersonalDetailsPage extends BasePage {
     this.contactAddressPostcodeInput = page.locator('#contact-address-postcode');
   }
 
-  async selectSections(sections: string[]): Promise<void> {
+  async completeSectionSelection(sections: string[]): Promise<void> {
     for (const section of sections) {
       await this.page.getByRole('checkbox', { name: section, exact: true }).check();
     }
+    await this.clickContinueButton();
   }
 
-  async fillNameChange(givenName: string, familyName: string): Promise<void> {
+  async completeNameChange(givenName: string, familyName: string): Promise<void> {
     await this.givenNameInput.fill(givenName);
     await this.familyNameInput.fill(familyName);
+    await this.clickContinueButton();
   }
 
-  async fillSomeoneElseNameChange(
+  async completeSomeoneElseNameChange(
     oldGivenName: string,
     oldFamilyName: string,
     newGivenName: string,
@@ -74,44 +76,66 @@ export class PersonalDetailsPage extends BasePage {
     await this.someoneElseOldFamilyNameInput.fill(oldFamilyName);
     await this.someoneElseNewGivenNameInput.fill(newGivenName);
     await this.someoneElseNewFamilyNameInput.fill(newFamilyName);
+    await this.clickContinueButton();
   }
 
-  async selectNationality(nationality: string): Promise<void> {
+  async completeNationalitySelection(nationality: string): Promise<void> {
     await this.nationalityInput.fill(nationality);
     await this.page.getByRole('option', { name: nationality, exact: true }).click();
+    await this.clickContinueButton();
   }
 
-  async fillNationalityChangeReason(reason: string): Promise<void> {
+  async completeNationalityChangeReason(reason: string): Promise<void> {
     await this.nationalityChangeReasonInput.fill(reason);
+    await this.clickContinueButton();
   }
 
-  async fillHomeAddress(line1: string, line2: string, town: string, postcode: string): Promise<void> {
+  async completeHomeAddressChange(
+    line1: string,
+    line2: string,
+    town: string,
+    postcode: string,
+    moveDate: string,
+    sendToAddress: string
+  ): Promise<void> {
     await this.homeAddressLine1Input.fill(line1);
     await this.homeAddressLine2Input.fill(line2);
     await this.homeAddressTownInput.fill(town);
     await this.homeAddressPostcodeInput.fill(postcode);
+    await this.enterDateOrDob(moveDate);
+    await this.selectRadioOptionWithText(sendToAddress);
+    await this.clickContinueButton();
   }
 
-  async fillEmailAddressChange(oldEmail: string, newEmail: string): Promise<void> {
+  async completeEmailAddressChange(oldEmail: string, newEmail: string): Promise<void> {
     await this.oldEmailAddressInput.fill(oldEmail);
     await this.newEmailAddressInput.fill(newEmail);
     await this.confirmEmailAddressInput.fill(newEmail);
+    await this.clickContinueButton();
   }
 
-  async fillPhoneNumberChange(oldPhoneNumber: string, newPhoneNumber: string): Promise<void> {
+  async completePhoneNumberOptIn(answer: string): Promise<void> {
+    await this.selectRadioOptionWithText(answer);
+    await this.clickContinueButton();
+  }
+
+  async completePhoneNumberChange(oldPhoneNumber: string, newPhoneNumber: string): Promise<void> {
     await this.oldPhoneNumberInput.fill(oldPhoneNumber);
     await this.newPhoneNumberInput.fill(newPhoneNumber);
     await this.confirmPhoneNumberInput.fill(newPhoneNumber);
+    await this.clickContinueButton();
   }
 
-  async fillContactAddressReason(reason: string): Promise<void> {
+  async completeContactAddressReason(reason: string): Promise<void> {
     await this.contactAddressReasonInput.fill(reason);
+    await this.clickContinueButton();
   }
 
-  async fillContactAddress(fullName: string, line1: string, town: string, postcode: string): Promise<void> {
+  async completeContactAddress(fullName: string, line1: string, town: string, postcode: string): Promise<void> {
     await this.contactAddressFullNameInput.fill(fullName);
     await this.contactAddressLine1Input.fill(line1);
     await this.contactAddressTownInput.fill(town);
     await this.contactAddressPostcodeInput.fill(postcode);
+    await this.clickContinueButton();
   }
 }
