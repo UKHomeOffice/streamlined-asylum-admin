@@ -88,6 +88,111 @@ export class ConstantsLib {
     static readonly ADDRESS_LINE_2 = 'Tenth St';
     static readonly TOWN_OR_CITY = 'HULL';
     static readonly POSTCODE = 'M11 1HH';
+    static readonly NAME_CHANGE_REASON_ERROR = 'An error';
+    static readonly OPTION_YES_CONTINUE = 'Yes, continue';
+    static readonly OPTION_NO_CANCEL_AND_RETURN = 'No, cancel and return to make a change';
+    static readonly SCENARIOS = {
+        EVIDENCE_SUBMITTED: 't1: evidence submitted',
+        NO_EVIDENCE_REQUIRED: 't2: no evidence required',
+        NO_EVIDENCE_OR_OTHER_REQUEST: 't3: no evidence or other request',
+        NO_OTHER_REQUEST: 't4: no other request',
+        ADD_DEPENDANT: 't5: add a child as a dependant',
+        REMOVE_DEPENDANT: 't6: remove a child as a dependant',
+        REPORT_DEATH: 't7: report a death',
+        UPDATE_NAME: 't8: update personal details change your name and someone else name',
+        UPDATE_DATE_OF_BIRTH: 't9: update personal details change your date of birth',
+        UPDATE_NATIONALITY: 't10: update personal details change your nationality',
+        UPDATE_ADDRESS: 't11: update personal details change your address',
+        UPDATE_EMAIL: 't12: update personal details change your email address',
+        UPDATE_PHONE: 't13: update personal details change your phone number',
+        UPDATE_ALL_PERSONAL_DETAILS: 't14: update all personal details',
+        UPDATE_NAME_AND_PHONE: 't15: update name and phone number personal details',
+        UPDATE_NATIONALITY_AND_ADDRESS: 't16: update nationality and address personal details',
+        SKIP_NAME_UPDATE_NATIONALITY: 't17: update personal details-skip name changes and update nationality',
+        SKIP_NATIONALITY_UPDATE_EMAIL: 't18: update personal details-skip nationality changes and update email',
+        CANCEL_WITHOUT_NATIONALITY_CHANGES: 't19: update personal details-cancel no nationality changes',
+        CONTACT_ADDRESS_WITHOUT_MOVING: 't20: update personal details-change contact address without moving',
+        NO_ADDRESS_CHANGES: 't21: update personal details-no address changes',
+        IMMIGRATION_ADVISER: 't22: authentication and identification - immigration adviser',
+        SOMEONE_ELSE_HELPING: 't23: authentication and identification - someone else',
+        SUBMISSION_FLOW_1: 't24: submission flow 1',
+        SUBMISSION_FLOW_2: 't25: submission flow 2',
+        SUBMISSION_FLOW_3: 't26: submission flow 3'
+    };
+    static readonly PERSONAL_DETAILS_JOURNEYS: Record<string, string> = {
+        [ConstantsLib.SCENARIOS.UPDATE_NAME]: 'Name',
+        [ConstantsLib.SCENARIOS.UPDATE_DATE_OF_BIRTH]: 'Date of Birth',
+        [ConstantsLib.SCENARIOS.UPDATE_NATIONALITY]: 'Nationality',
+        [ConstantsLib.SCENARIOS.UPDATE_ADDRESS]: 'Address',
+        [ConstantsLib.SCENARIOS.UPDATE_EMAIL]: 'Email address',
+        [ConstantsLib.SCENARIOS.UPDATE_PHONE]: 'Phone number'
+    };
+    static readonly COMBINED_PERSONAL_DETAILS_JOURNEYS: Record<string, string[]> = {
+        [ConstantsLib.SCENARIOS.UPDATE_ALL_PERSONAL_DETAILS]: [
+            'Name', 'Date of Birth', 'Nationality', 'Address', 'Email address', 'Phone number'
+        ],
+        [ConstantsLib.SCENARIOS.UPDATE_NAME_AND_PHONE]: ['Name', 'Phone number'],
+        [ConstantsLib.SCENARIOS.UPDATE_NATIONALITY_AND_ADDRESS]: ['Nationality', 'Address']
+    };
+    static readonly NAME_NO_CHANGES_JOURNEYS: Record<string, string[]> = {
+        [ConstantsLib.SCENARIOS.SKIP_NAME_UPDATE_NATIONALITY]: ['Name', 'Nationality']
+    };
+    static readonly NATIONALITY_NO_CHANGES_JOURNEYS: Record<string, boolean> = {
+        [ConstantsLib.SCENARIOS.SKIP_NATIONALITY_UPDATE_EMAIL]: true,
+        [ConstantsLib.SCENARIOS.CANCEL_WITHOUT_NATIONALITY_CHANGES]: false
+    };
+    static readonly ADDRESS_NO_HOME_CHANGE_JOURNEYS: Record<string, boolean> = {
+        [ConstantsLib.SCENARIOS.CONTACT_ADDRESS_WITHOUT_MOVING]: true,
+        [ConstantsLib.SCENARIOS.NO_ADDRESS_CHANGES]: false
+    };
+    static readonly PERSONAL_DETAILS_SUBMISSION_JOURNEYS: Record<string, string[]> = {
+        [ConstantsLib.SCENARIOS.UPDATE_NAME]: ['Name'],
+        [ConstantsLib.SCENARIOS.UPDATE_DATE_OF_BIRTH]: ['Date of Birth'],
+        [ConstantsLib.SCENARIOS.UPDATE_NATIONALITY]: ['Nationality'],
+        [ConstantsLib.SCENARIOS.UPDATE_ADDRESS]: ['Address'],
+        [ConstantsLib.SCENARIOS.UPDATE_EMAIL]: ['Email address'],
+        [ConstantsLib.SCENARIOS.UPDATE_PHONE]: ['Phone number'],
+        [ConstantsLib.SCENARIOS.UPDATE_ALL_PERSONAL_DETAILS]:
+            ConstantsLib.COMBINED_PERSONAL_DETAILS_JOURNEYS[ConstantsLib.SCENARIOS.UPDATE_ALL_PERSONAL_DETAILS],
+        [ConstantsLib.SCENARIOS.UPDATE_NAME_AND_PHONE]: ['Name', 'Phone number'],
+        [ConstantsLib.SCENARIOS.UPDATE_NATIONALITY_AND_ADDRESS]: ['Nationality', 'Address'],
+        [ConstantsLib.SCENARIOS.SKIP_NAME_UPDATE_NATIONALITY]: ['Nationality'],
+        [ConstantsLib.SCENARIOS.SKIP_NATIONALITY_UPDATE_EMAIL]: ['Email address'],
+        [ConstantsLib.SCENARIOS.CONTACT_ADDRESS_WITHOUT_MOVING]: ['Address']
+    };
+    static readonly PERSONAL_DETAILS_SECTION_ANSWERS: Record<string, Record<string, string>> = {
+        Name: {
+            'do-you-need-to-change-your-name': ConstantsLib.OPTION_YES,
+            'reason-name-change': ConstantsLib.NAME_CHANGE_REASON_ERROR,
+            'given-name': `${ConstantsLib.NEW_GIVEN_NAME} ${ConstantsLib.NEW_FAMILY_NAME}`,
+            'documents-new-name': ConstantsLib.EVIDENCE_UPLOAD_FILE,
+            'change-someone-elses-name': ConstantsLib.OPTION_YES
+        },
+        'Date of Birth': {
+            'change-your-date-of-birth': ConstantsLib.OPTION_YES,
+            'correct-date-of-birth': ConstantsLib.CLAIMANT_DOB_DISPLAY,
+            'documents-new-dob': ConstantsLib.EVIDENCE_UPLOAD_FILE,
+            'change-someone-else-date-of-birth': ConstantsLib.OPTION_NO
+        },
+        Nationality: {
+            'nationality-change': ConstantsLib.OPTION_YES,
+            'correct-nationality': ConstantsLib.CHILD_NATIONALITY,
+            'reason-nationality-change': ConstantsLib.NATIONALITY_CHANGE_REASON,
+            'documents-nationality': ConstantsLib.EVIDENCE_UPLOAD_FILE,
+            'change-someone-else-nationality': ConstantsLib.OPTION_NO
+        },
+        'Email address': {
+            'old-email-address': ConstantsLib.SAS_HOF_EMAIL,
+            'new-email-address': ConstantsLib.UPDATED_EMAIL_ADDRESS,
+            'confirm-new-email-address': ConstantsLib.UPDATED_EMAIL_ADDRESS
+        },
+        'Phone number': {
+            'your-phone-number': ConstantsLib.OPTION_YES,
+            'old-phone-number': ConstantsLib.OLD_PHONE_NUMBER,
+            'new-phone-number': ConstantsLib.NEW_PHONE_NUMBER,
+            'confirm-new-phone-number': ConstantsLib.NEW_PHONE_NUMBER
+        }
+    };
 }
 
 function formatDateForSummary(dateOfBirth: string): string {

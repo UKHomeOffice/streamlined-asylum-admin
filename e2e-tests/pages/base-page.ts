@@ -1,6 +1,7 @@
 import { Page, Locator } from '@playwright/test';
 import path from 'path';
 import { randomInt } from 'node:crypto';
+import { assertPageAccessibility } from '../utility-helper/page-assertions';
 
 export class BasePage {
     readonly page: Page;
@@ -41,10 +42,21 @@ export class BasePage {
         await this.click(this.continueButton);
     }
 
+    async selectRadioOptionAndContinue(optionText: string): Promise<void> {
+        await assertPageAccessibility(this.page);
+        await this.selectRadioOptionWithText(optionText);
+        await this.clickContinueButton();
+    }
+
     async uploadFileAndContinue(fileName: string): Promise<void> {
         await this.uploadFileInput.setInputFiles(this.getUploadFilePath(fileName));
         await this.uploadedDocumentLink.waitFor({ state: 'visible' });
         await this.fileUploadContinueButton.click();
+    }
+
+    async uploadEvidenceAndContinue(fileName: string): Promise<void> {
+        await assertPageAccessibility(this.page);
+        await this.uploadFileAndContinue(fileName);
     }
 
     async selectCheckboxOptionWithText(optionText: string) {
