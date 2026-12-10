@@ -122,7 +122,7 @@ async function completePersonalDetailsJourney(pages: Pages, section: string): Pr
       await pages.personalDetailsPage.completeEmailAddressChange(c.SAS_HOF_EMAIL, c.UPDATED_EMAIL_ADDRESS);
       break;
     case 'Phone number':
-      await pages.personalDetailsPage.completePhoneNumberOptIn(c.OPTION_YES);
+      await pages.personalDetailsPage.answerPhoneNumberOptIn(c.OPTION_YES);
       await pages.personalDetailsPage.completePhoneNumberChange(c.OLD_PHONE_NUMBER, c.NEW_PHONE_NUMBER);
       break;
     default:

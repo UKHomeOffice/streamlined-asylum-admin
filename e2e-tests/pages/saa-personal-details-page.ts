@@ -114,7 +114,7 @@ export class PersonalDetailsPage extends BasePage {
     await this.clickContinueButton();
   }
 
-  async completePhoneNumberOptIn(answer: string): Promise<void> {
+  async answerPhoneNumberOptIn(answer: string): Promise<void> {
     await this.selectRadioOptionWithText(answer);
     await this.clickContinueButton();
   }
