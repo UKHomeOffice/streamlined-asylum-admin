@@ -1,4 +1,4 @@
-import { Page, Locator } from '@playwright/test';
+import { expect, Page, Locator } from '@playwright/test';
 import path from 'path';
 import { randomInt } from 'node:crypto';
 import { assertPageAccessibility } from '../utility-helper/page-assertions';
@@ -40,6 +40,10 @@ export class BasePage {
 
     async clickContinueButton() {
         await this.click(this.continueButton);
+    }
+
+    async assertPageTitle(page: Page, title: string): Promise<void> {
+        await expect(page).toHaveTitle(title);
     }
 
     async selectRadioOptionAndContinue(optionText: string): Promise<void> {
