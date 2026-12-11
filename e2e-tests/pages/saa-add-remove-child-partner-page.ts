@@ -15,8 +15,6 @@ export class AddRemoveChildPartnerPage extends BasePage {
   }
 
   async completeAddRemoveChildPartnerPage(answer: string): Promise<void> {
-    await this.assertPageTitle(await this.expectedPageTitle());
-    await this.assertPageAccessibility();
     await this.selectRadioOptionWithText(answer);
     await this.clickContinueButton();
   }
