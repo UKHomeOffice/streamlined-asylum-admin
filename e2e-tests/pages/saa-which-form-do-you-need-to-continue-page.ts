@@ -15,8 +15,6 @@ export class WhichFormDoYouNeedToContinuePage extends BasePage {
   }
 
   async completeWhichFormDoYouNeedToContinuePage(uniqueApplicationNumber: string): Promise<void> {
-    await this.assertAccessibility();
-    await this.assertPageTitle(this.page, await this.expectedPageTitle());
 
     await this.selectRadioOptionWithText(uniqueApplicationNumber);
     await this.clickContinueButton();

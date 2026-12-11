@@ -21,8 +21,6 @@ export class ClaimantsNamePage extends BasePage {
   }
 
   async completeClaimantsNamePage(givenName: string, familyName: string): Promise<void> {
-    await this.assertAccessibility();
-    await this.assertPageTitle(this.page, await this.expectedPageTitle());
 
     await this.type(this.givenNameInput, givenName);
     await this.type(this.familyNameInput, familyName);

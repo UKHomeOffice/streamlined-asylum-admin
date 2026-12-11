@@ -3,12 +3,12 @@ import { BasePage } from './base-page';
 
 export class WhatIsYourEmailAddressPage extends BasePage {
   readonly emailInput: Locator;
-  readonly SendSecureLinkButton: Locator;
+  readonly sendSecureLinkButton: Locator;
 
   constructor(page: Page) {
     super(page);
     this.emailInput = this.page.locator('#user-email');
-    this.SendSecureLinkButton = this.page.locator('input[type="submit"]');
+    this.sendSecureLinkButton = this.page.locator('input[type="submit"]');
   }
 
   async expectedPageTitle(): Promise<string> {
@@ -20,10 +20,8 @@ export class WhatIsYourEmailAddressPage extends BasePage {
   }
 
   async completeWhatIsYourEmailAddressPage(email: string): Promise<void> {
-    await this.assertAccessibility();
-    await this.assertPageTitle(this.page, await this.expectedPageTitle());
 
     await this.type(this.emailInput, email);
-    await this.click(this.SendSecureLinkButton);
+    await this.click(this.sendSecureLinkButton);
   }
 }

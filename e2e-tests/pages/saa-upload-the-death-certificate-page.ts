@@ -15,11 +15,7 @@ export class UploadTheDeathCertificatePage extends BasePage {
   }
 
   async completeUploadTheDeathCertificatePage(uploadFile: string): Promise<void> {
-    await this.assertAccessibility();
-    await this.assertPageTitle(this.page, await this.expectedPageTitle());
 
-    await this.page.locator('input[type=file]').first().setInputFiles(this.getUploadFilePath(uploadFile));
-    await this.page.locator('#uploaded-documents a').first().waitFor({ state: 'visible' });
-    await this.page.locator("form[name='file-upload-form'] button[class='govuk-button']").click();
+    await this.uploadFileAndContinue(uploadFile);
   }
 }

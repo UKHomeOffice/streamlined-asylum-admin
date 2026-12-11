@@ -1,3 +1,4 @@
+import { expect as playwrightExpect } from '@playwright/test';
 import { test as base } from 'playwright-bdd';
 import { BasePage } from '../pages/base-page';
 import { DoYouNeedToSendEvidenceToHelpYourClaimPage } from '../pages/saa-do-you-need-to-send-evidence-to-help-your-claim-page';
@@ -37,6 +38,35 @@ import { RelationshipToChildPartnerPage } from '../pages/saa-relationship-to-chi
 import { EvidenceChildPartnerPage } from '../pages/saa-evidence-child-partner-page';
 import { CheckYourAnswersAddChildPartnerPage } from '../pages/saa-check-your-answers-add-child-partner-page';
 import { ReasonForRemovingChildPartnerPage } from '../pages/saa-reason-for-removing-child-partner-page';
+import { ProvidePhotoIdentityPage } from '../pages/saa-provide-photo-identity-page';
+import { DeclarationPage } from '../pages/saa-declaration-page';
+import { SubmittedPage } from '../pages/saa-submitted-page';
+import { PersonalDetailsPage } from '../pages/saa-personal-details-page';
+import { HelperDetailsPage } from '../pages/saa-helper-details-page';
+
+function verifyBeforeCompletion<T extends BasePage>(pageObject: T): T {
+  return new Proxy(pageObject, {
+    get(target, property, receiver) {
+      const method = Reflect.get(target, property, receiver);
+      if (typeof method !== 'function' || typeof property !== 'string' || !/^(complete|submit)/.test(property)) {
+        return method;
+      }
+
+      return async (...args: unknown[]) => {
+        const getExpectedTitle = Reflect.get(target, 'expectedPageTitle', receiver);
+        if (typeof getExpectedTitle === 'function') {
+          await target.assertPageTitle(await getExpectedTitle.call(target));
+        }
+        const expectedUrl = Reflect.get(target, 'expectedPageUrl', receiver);
+        if (expectedUrl instanceof RegExp) {
+          await playwrightExpect(target.page).toHaveURL(expectedUrl);
+        }
+        await target.assertPageAccessibility();
+        return method.apply(target, args);
+      };
+    }
+  });
+}
 
 export type Pages = {
   addRemoveChildPartnerPage: AddRemoveChildPartnerPage;
@@ -44,6 +74,11 @@ export type Pages = {
   evidenceChildPartnerPage: EvidenceChildPartnerPage;
   checkYourAnswersAddChildPartnerPage: CheckYourAnswersAddChildPartnerPage;
   reasonForRemovingChildPartnerPage: ReasonForRemovingChildPartnerPage;
+  providePhotoIdentityPage: ProvidePhotoIdentityPage;
+  declarationPage: DeclarationPage;
+  submittedPage: SubmittedPage;
+  personalDetailsPage: PersonalDetailsPage;
+  helperDetailsPage: HelperDetailsPage;
   doYouNeedToTellUsSomeoneOnYourClaimHasDiedRadPage: DoYouNeedToTellUsSomeoneOnYourClaimHasDiedRadPage;
   tellUsAboutThePersonWhoHasDiedPage: TellUsAboutThePersonWhoHasDiedPage;
   didTheyMakeTheClaimPage: DidTheyMakeTheClaimPage;
@@ -81,12 +116,17 @@ export type Pages = {
 
 export const test = base.extend<{ pages: Pages }>({
   pages: async ({ page }, use) => {
-    await use({
+    const pageObjects = {
       addRemoveChildPartnerPage: new AddRemoveChildPartnerPage(page),
       relationshipToChildPartnerPage: new RelationshipToChildPartnerPage(page),
       evidenceChildPartnerPage: new EvidenceChildPartnerPage(page),
       checkYourAnswersAddChildPartnerPage: new CheckYourAnswersAddChildPartnerPage(page),
       reasonForRemovingChildPartnerPage: new ReasonForRemovingChildPartnerPage(page),
+      providePhotoIdentityPage: new ProvidePhotoIdentityPage(page),
+      declarationPage: new DeclarationPage(page),
+      submittedPage: new SubmittedPage(page),
+      personalDetailsPage: new PersonalDetailsPage(page),
+      helperDetailsPage: new HelperDetailsPage(page),
       doYouNeedToTellUsSomeoneOnYourClaimHasDiedRadPage: new DoYouNeedToTellUsSomeoneOnYourClaimHasDiedRadPage(page),
       tellUsAboutThePersonWhoHasDiedPage: new TellUsAboutThePersonWhoHasDiedPage(page),
       didTheyMakeTheClaimPage: new DidTheyMakeTheClaimPage(page),
@@ -120,7 +160,14 @@ export const test = base.extend<{ pages: Pages }>({
       doYouNeedToDoSomethingElsePage: new DoYouNeedToDoSomethingElsePage(page),
       contactUsByEmailPage: new ContactUsByEmailPage(page),
       youHaveNotSelectedAnyOptionsPage: new YouHaveNotSelectedAnyOptionsPage(page),
-    });
+    };
+    const checkedPageObjects = Object.fromEntries(
+      Object.entries(pageObjects).map(([name, pageObject]) => [
+        name,
+        name === 'basePage' ? pageObject : verifyBeforeCompletion(pageObject)
+      ])
+    ) as Pages;
+    await use(checkedPageObjects);
   },
 });
 

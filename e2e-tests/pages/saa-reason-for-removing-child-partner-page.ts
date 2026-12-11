@@ -6,10 +6,11 @@ export class ReasonForRemovingChildPartnerPage extends BasePage {
     super(page);
   }
 
-  async completeReasonForRemovingChildPartnerPage(reason: string): Promise<void> {
-    await this.assertAccessibility();
-    await this.assertPageTitle(this.page, 'Why are you removing a child, partner or dependant from your claim? – Send information for your asylum claim – GOV.UK');
+  async expectedPageTitle(): Promise<string> {
+    return 'Why are you removing a child, partner or dependant from your claim? – Send information for your asylum claim – GOV.UK';
+  }
 
+  async completeReasonForRemovingChildPartnerPage(reason: string): Promise<void> {
     await this.type(this.page.locator('#reason-removing-child-partner'), reason);
     await this.clickContinueButton();
   }
