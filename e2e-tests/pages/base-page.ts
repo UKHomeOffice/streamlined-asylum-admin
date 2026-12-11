@@ -1,7 +1,7 @@
 import { expect, Page, Locator } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 import path from 'path';
 import { randomInt } from 'node:crypto';
-import { assertPageAccessibility } from '../utility-helper/page-assertions';
 
 export class BasePage {
     readonly page: Page;
@@ -42,12 +42,22 @@ export class BasePage {
         await this.click(this.continueButton);
     }
 
-    async assertPageTitle(page: Page, title: string): Promise<void> {
-        await expect(page).toHaveTitle(title);
+    async assertPageTitle(title: string): Promise<void> {
+        await expect(this.page).toHaveTitle(title);
+    }
+
+    async assertPageAccessibility(): Promise<void> {
+        await expect(this.page.getByRole('heading', { level: 1 })).toBeVisible();
+        const results = await new AxeBuilder({ page: this.page })
+            .setLegacyMode()
+            .withTags(['wcag2a', 'wcag2aa'])
+            .analyze();
+
+        expect.soft(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
     }
 
     async selectRadioOptionAndContinue(optionText: string): Promise<void> {
-        await assertPageAccessibility(this.page);
+        await this.assertPageAccessibility();
         await this.selectRadioOptionWithText(optionText);
         await this.clickContinueButton();
     }
@@ -59,7 +69,7 @@ export class BasePage {
     }
 
     async uploadEvidenceAndContinue(fileName: string): Promise<void> {
-        await assertPageAccessibility(this.page);
+        await this.assertPageAccessibility();
         await this.uploadFileAndContinue(fileName);
     }
 

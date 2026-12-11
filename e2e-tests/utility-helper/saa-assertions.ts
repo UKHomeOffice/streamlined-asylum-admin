@@ -5,7 +5,6 @@ import type { CheckYourAnswersDeathPage } from '../pages/saa-check-your-answers-
 import type { CheckYourAnswersFinalPage } from '../pages/saa-check-your-answers-final-page';
 import type { ContactUsByEmailPage } from '../pages/saa-contact-us-by-email-page';
 import type { SubmittedPage } from '../pages/saa-submitted-page';
-import { assertPageAccessibility, assertPageTitle } from './page-assertions';
 
 export async function assertChildPartnerAnswers(
   pageObject: CheckYourAnswersAddChildPartnerPage,
@@ -107,8 +106,8 @@ export async function assertSubmissionConfirmation(pageObject: SubmittedPage): P
 }
 
 export async function assertContactUsByEmailPage(pageObject: ContactUsByEmailPage): Promise<void> {
-  await assertPageAccessibility(pageObject.page);
-  await assertPageTitle(pageObject.page, await pageObject.expectedPageTitle());
+  await pageObject.assertPageAccessibility();
+  await pageObject.assertPageTitle(await pageObject.expectedPageTitle());
 }
 
 export async function assertLinkDisplayed(pageObject: BasePage, text: string, url: string): Promise<void> {

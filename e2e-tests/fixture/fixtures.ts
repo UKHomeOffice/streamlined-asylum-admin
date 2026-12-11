@@ -1,3 +1,4 @@
+import { expect as playwrightExpect } from '@playwright/test';
 import { test as base } from 'playwright-bdd';
 import { BasePage } from '../pages/base-page';
 import { DoYouNeedToSendEvidenceToHelpYourClaimPage } from '../pages/saa-do-you-need-to-send-evidence-to-help-your-claim-page';
@@ -42,7 +43,6 @@ import { DeclarationPage } from '../pages/saa-declaration-page';
 import { SubmittedPage } from '../pages/saa-submitted-page';
 import { PersonalDetailsPage } from '../pages/saa-personal-details-page';
 import { HelperDetailsPage } from '../pages/saa-helper-details-page';
-import { assertPageAccessibility, assertPageTitle, assertPageUrl } from '../utility-helper/page-assertions';
 
 function verifyBeforeCompletion<T extends BasePage>(pageObject: T): T {
   return new Proxy(pageObject, {
@@ -55,13 +55,13 @@ function verifyBeforeCompletion<T extends BasePage>(pageObject: T): T {
       return async (...args: unknown[]) => {
         const getExpectedTitle = Reflect.get(target, 'expectedPageTitle', receiver);
         if (typeof getExpectedTitle === 'function') {
-          await assertPageTitle(target.page, await getExpectedTitle.call(target));
+          await target.assertPageTitle(await getExpectedTitle.call(target));
         }
         const expectedUrl = Reflect.get(target, 'expectedPageUrl', receiver);
         if (expectedUrl instanceof RegExp) {
-          await assertPageUrl(target.page, expectedUrl);
+          await playwrightExpect(target.page).toHaveURL(expectedUrl);
         }
-        await assertPageAccessibility(target.page);
+        await target.assertPageAccessibility();
         return method.apply(target, args);
       };
     }
