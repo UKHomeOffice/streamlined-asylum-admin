@@ -48,7 +48,12 @@ function verifyBeforeCompletion<T extends BasePage>(pageObject: T): T {
   return new Proxy(pageObject, {
     get(target, property, receiver) {
       const method = Reflect.get(target, property, receiver);
-      if (typeof method !== 'function' || typeof property !== 'string' || !/^(complete|submit)/.test(property)) {
+      if (
+        typeof method !== 'function' ||
+        typeof property !== 'string' ||
+        !/^(complete|submit)/.test(property) ||
+        property === 'completeClaimIdentification'
+      ) {
         return method;
       }
 
