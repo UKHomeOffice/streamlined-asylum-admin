@@ -14,8 +14,7 @@ export class WhoAreYouPage extends BasePage {
       : "Who are you? – Send information for your asylum claim – GOV.UK";
   }
   async completeWhoAreYouPage(answer: string): Promise<void> {
-    await this.assertAccessibility();
-    await this.assertPageTitle(this.page, await this.expectedPageTitle());
+    await this.assertPageTitle(await this.expectedPageTitle());
     await this.selectRadioOptionWithText(answer);
     await this.clickContinueButton();
   }

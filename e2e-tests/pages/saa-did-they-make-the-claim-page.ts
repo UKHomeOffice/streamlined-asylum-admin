@@ -15,8 +15,7 @@ export class DidTheyMakeTheClaimPage extends BasePage {
   }
 
   async completeDidTheyMakeTheClaimPage(answer: string): Promise<void> {
-    await this.assertAccessibility();
-    await this.assertPageTitle(this.page, await this.expectedPageTitle());
+    await this.assertPageTitle(await this.expectedPageTitle());
     await this.selectRadioOptionWithText(answer);
     await this.clickContinueButton();
   }

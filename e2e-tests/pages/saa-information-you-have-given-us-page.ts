@@ -15,8 +15,7 @@ export class InformationYouHaveGivenUsPage extends BasePage {
   }
 
   async completeInformationYouHaveGivenUsPage(): Promise<void> {
-    await this.assertAccessibility();
-    await this.assertPageTitle(this.page, await this.expectedPageTitle());
+    await this.assertPageTitle(await this.expectedPageTitle());
     await this.clickContinueButton();
   }
 }

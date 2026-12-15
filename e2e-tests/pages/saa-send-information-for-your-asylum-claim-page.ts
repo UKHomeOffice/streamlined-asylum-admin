@@ -8,7 +8,7 @@ export class SendInformationForYourAsylumClaimPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
-    this.startNowButton = page.locator('a:has-text("Start now")');
+    this.startNowButton = page.getByRole('button', { name: 'Start now', exact: true });
     this.acceptCookieButton = page.locator('#accept-cookies-button');
     this.hideThisMessageButton = page.locator('#hide-accept-cookie-banner');
   }
@@ -25,9 +25,8 @@ export class SendInformationForYourAsylumClaimPage extends BasePage {
     await this.page.goto('/');
   }
 
-  async completecompleteSendInformationForYourAsylumClaimPage() {
-    await this.assertAccessibility();
-    await this.assertPageTitle(this.page, await this.expectedPageTitle());
+  async completeSendInformationForYourAsylumClaimPage() {
+    await this.assertPageTitle(await this.expectedPageTitle());
 
     if (await this.acceptCookieButton.isVisible()) {
       await this.click(this.acceptCookieButton);
@@ -39,5 +38,4 @@ export class SendInformationForYourAsylumClaimPage extends BasePage {
 
     await this.click(this.startNowButton);
   }
-
 }

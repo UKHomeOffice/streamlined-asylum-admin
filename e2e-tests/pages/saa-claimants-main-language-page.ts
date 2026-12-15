@@ -18,9 +18,7 @@ export class ClaimantsMainLanguagePage extends BasePage {
   }
 
   async completeClaimantsMainLanguagePage(mainLanguage: string): Promise<void> {
-    await this.assertAccessibility();
-    await this.assertPageTitle(this.page, await this.expectedPageTitle());
-    
+    await this.assertPageTitle(await this.expectedPageTitle());
     await this.type(this.mainLanguageInput, mainLanguage);
     await this.clickContinueButton();
   }

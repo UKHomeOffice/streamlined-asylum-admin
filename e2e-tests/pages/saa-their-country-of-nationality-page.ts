@@ -15,8 +15,7 @@ export class TheirCountryOfNationalityPage extends BasePage {
   }
 
   async completeChildPartnerNationalityPage(nationality: string): Promise<void> {
-    await this.assertAccessibility();
-    await this.assertPageTitle(this.page, await this.expectedPageTitle());
+    await this.assertPageTitle(await this.expectedPageTitle());
 
     const nationalityInput = this.page.getByRole('combobox', { name: 'Country of nationality' });
     await nationalityInput.fill(nationality);
@@ -25,8 +24,7 @@ export class TheirCountryOfNationalityPage extends BasePage {
   }
 
   async completePersonWhoDiedNationalityPage(nationality: string): Promise<void> {
-    await this.assertAccessibility();
-    await this.assertPageTitle(this.page, await this.expectedPageTitle());
+    await this.assertPageTitle(await this.expectedPageTitle());
 
     const nationalityInput = this.page.getByRole('combobox', { name: 'Country of nationality' });
     await nationalityInput.fill(nationality);

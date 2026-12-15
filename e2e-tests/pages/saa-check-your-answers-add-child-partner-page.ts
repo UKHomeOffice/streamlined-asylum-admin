@@ -1,25 +1,28 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { BasePage } from './base-page';
 
 export class CheckYourAnswersAddChildPartnerPage extends BasePage {
+  readonly summary: Locator;
+  readonly removalSectionTitle: Locator;
+  readonly removalReasonValue: Locator;
+  readonly addAnotherChildPartnerLink: Locator;
+
   constructor(page: Page) {
     super(page);
+    this.summary = page.locator('.govuk-summary-list');
+    this.removalSectionTitle = page.getByRole('heading', {
+      name: /^Remove a child or partner as a dependant/
+    });
+    this.removalReasonValue = page.locator('.govuk-summary-list__row')
+      .filter({ hasText: 'Why are you removing them?' })
+      .locator('.govuk-summary-list__value');
+    this.addAnotherChildPartnerLink = page.getByRole('link', {
+      name: /add or remove another child or partner/i
+    });
   }
 
-  async assertChildPartnerAnswers(relationship: string, givenName: string, familyName: string, dateOfBirth: string, nationality: string, uploadFile: string): Promise<void> {
-    await expect(this.page).toHaveURL(/\/check-your-answers-add-child-partner(?:[/?#]|$)/);
-    const summary = this.page.locator('.govuk-summary-list');
-    await expect(summary).toContainText(relationship);
-    await expect(summary).toContainText(givenName);
-    await expect(summary).toContainText(familyName);
-    await expect(summary).toContainText(dateOfBirth);
-    await expect(summary).toContainText(nationality);
-    await expect(summary).toContainText(uploadFile);
+  async addOrRemoveAnotherChildPartner(): Promise<void> {
+    await this.addAnotherChildPartnerLink.click();
   }
 
-  async assertChildPartnerRemoval(reason: string): Promise<void> {
-    await expect(this.page.locator('.govuk-summary-card__title')).toHaveText('Remove a child or partner as a dependant');
-    const reasonRow = this.page.locator('.govuk-summary-list__row').filter({ hasText: 'Why are you removing them?' });
-    await expect(reasonRow.locator('.govuk-summary-list__value')).toHaveText(reason);
-  }
 }

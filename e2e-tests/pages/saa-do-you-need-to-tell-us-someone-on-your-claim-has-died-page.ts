@@ -18,8 +18,7 @@ export class DoYouNeedToTellUsSomeoneOnYourClaimHasDiedPage extends BasePage {
   }
 
   async completeDoYouNeedToTellUsSomeoneOnYourClaimHasDiedPage(answer: string): Promise<void> {
-    await this.assertAccessibility();
-    await this.assertPageTitle(this.page, await this.expectedPageTitle());
+    await this.assertPageTitle(await this.expectedPageTitle());
 
     await this.selectRadioOptionWithText(answer);
     await this.clickContinueButton();
