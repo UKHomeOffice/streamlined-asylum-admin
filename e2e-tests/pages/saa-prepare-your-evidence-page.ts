@@ -15,6 +15,7 @@ export class PrepareYourEvidencePage extends BasePage {
   }
 
   async completePrepareYourEvidencePage(): Promise<void> {
+    await this.assertPageTitle(await this.expectedPageTitle());
     
     await this.clickContinueButton();
   }

@@ -20,6 +20,7 @@ export class WhatIsYourEmailAddressPage extends BasePage {
   }
 
   async completeWhatIsYourEmailAddressPage(email: string): Promise<void> {
+    await this.assertPageTitle(await this.expectedPageTitle());
 
     await this.type(this.emailInput, email);
     await this.click(this.sendSecureLinkButton);

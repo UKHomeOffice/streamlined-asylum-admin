@@ -18,6 +18,7 @@ export class ContinueToYourFormPage extends BasePage {
   }
 
   async completeContinueToYourFormPage() {
+    await this.assertPageTitle(await this.expectedPageTitle());
 
     await this.click(this.enterFormButton);
   }

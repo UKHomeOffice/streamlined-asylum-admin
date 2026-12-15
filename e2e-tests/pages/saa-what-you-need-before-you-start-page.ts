@@ -19,6 +19,7 @@ export class WhatYouNeedBeforeYouStartPage extends BasePage {
 
 
 	async completeWhatYouNeedBeforeYouStartPage() {
+    await this.assertPageTitle(await this.expectedPageTitle());
 		await this.click(this.continueButton);
 	}
 

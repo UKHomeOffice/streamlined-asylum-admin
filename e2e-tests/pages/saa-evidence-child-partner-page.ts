@@ -11,6 +11,7 @@ export class EvidenceChildPartnerPage extends BasePage {
   }
 
   async completeEvidenceChildPartnerPage(uploadFile: string): Promise<void> {
+    await this.assertPageTitle(await this.expectedPageTitle());
     await this.uploadFileAndContinue(uploadFile);
   }
 }

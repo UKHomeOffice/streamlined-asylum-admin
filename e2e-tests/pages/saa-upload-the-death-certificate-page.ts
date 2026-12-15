@@ -15,6 +15,7 @@ export class UploadTheDeathCertificatePage extends BasePage {
   }
 
   async completeUploadTheDeathCertificatePage(uploadFile: string): Promise<void> {
+    await this.assertPageTitle(await this.expectedPageTitle());
 
     await this.uploadFileAndContinue(uploadFile);
   }

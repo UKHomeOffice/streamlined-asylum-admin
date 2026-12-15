@@ -13,6 +13,7 @@ export class ProvidePhotoIdentityPage extends BasePage {
   }
 
   async completeProvidePhotoIdentityPage(uploadFile: string): Promise<void> {
+    await this.assertPageTitle(await this.expectedPageTitle());
     await this.uploadFileAndContinue(uploadFile);
   }
 }

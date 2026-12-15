@@ -15,6 +15,7 @@ export class HasThereBeenADecisionOnTheAsylumClaimPage extends BasePage {
   }
 
   async completeHasThereBeenADecisionOnTheAsylumClaimPage(option: string) {
+    await this.assertPageTitle(await this.expectedPageTitle());
 
     await this.selectRadioOptionWithText(option); 
     await this.clickContinueButton();

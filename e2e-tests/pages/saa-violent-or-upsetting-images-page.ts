@@ -18,6 +18,7 @@ export class ViolentOrUpsettingImagesPage extends BasePage {
   }
 
   async completeViolentOrUpsettingImagesPage(answer: string): Promise<void> {
+    await this.assertPageTitle(await this.expectedPageTitle());
 
     await this.selectRadioOptionWithText(answer);
     await this.clickContinueButton();

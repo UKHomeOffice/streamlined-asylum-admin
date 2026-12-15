@@ -128,6 +128,7 @@ export class CheckYourAnswersFinalPage extends BasePage {
     await pages.uploadEvidenceToHelpYourClaimPage.completeUploadEvidenceToHelpYourClaimPage(c.EVIDENCE_UPLOAD_FILE);
     await pages.violentOrUpsettingImagesPage.completeViolentOrUpsettingImagesPage(c.OPTION_NO);
     await expect(page).toHaveURL(/\/check-your-answers-evidence\/?(?:\?.*)?$/);
+    await pages.checkYourAnswersEvidencePage.assertPageTitle(await pages.checkYourAnswersEvidencePage.expectedPageTitle());
     await pages.basePage.clickContinueButton();
 
     await pages.doYouNeedToTellUsSomeoneOnYourClaimHasDiedPage
@@ -348,7 +349,8 @@ export class CheckYourAnswersFinalPage extends BasePage {
     const isDeath = section === 'Death';
     await expect(pages.basePage.headerText).toHaveText('Check your answers');
     await pages.basePage.assertPageAccessibility();
-    await pages.basePage.assertPageTitle(await finalPage.expectedPageTitle());
+    const reviewPage = isEvidence ? pages.checkYourAnswersEvidencePage : isDeath ? pages.checkYourAnswersDeathPage : finalPage;
+    await reviewPage.assertPageTitle(await reviewPage.expectedPageTitle());
     await pages.basePage.clickContinueButton();
     if (isDependant) {
       await pages.doYouNeedToSendEvidenceToHelpYourClaimPage

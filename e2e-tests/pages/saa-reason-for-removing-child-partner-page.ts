@@ -11,6 +11,7 @@ export class ReasonForRemovingChildPartnerPage extends BasePage {
   }
 
   async completeReasonForRemovingChildPartnerPage(reason: string): Promise<void> {
+    await this.assertPageTitle(await this.expectedPageTitle());
     await this.type(this.page.locator('#reason-removing-child-partner'), reason);
     await this.clickContinueButton();
   }

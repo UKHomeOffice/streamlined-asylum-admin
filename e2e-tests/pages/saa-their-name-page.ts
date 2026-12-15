@@ -15,6 +15,7 @@ export class TheirNamePage extends BasePage {
   }
 
   async completeChildPartnerNamePage(givenName: string, familyName: string): Promise<void> {
+    await this.assertPageTitle(await this.expectedPageTitle());
 
     await this.type(this.page.locator('#child-partner-given-name'), givenName);
     await this.type(this.page.locator('#child-partner-family-name'), familyName);
@@ -22,6 +23,7 @@ export class TheirNamePage extends BasePage {
   }
 
   async completePersonWhoDiedNamePage(givenName: string, familyName: string): Promise<void> {
+    await this.assertPageTitle(await this.expectedPageTitle());
 
     await this.type(this.page.locator('#given-name-person-who-died'), givenName);
     await this.type(this.page.locator('#family-name-person-who-died'), familyName);

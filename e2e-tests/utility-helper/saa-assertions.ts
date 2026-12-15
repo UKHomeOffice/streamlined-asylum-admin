@@ -39,6 +39,7 @@ export async function assertDeathAnswers(
   certificate: string
 ): Promise<void> {
   await expect(pageObject.page).toHaveURL(/\/check-your-answers-death(?:[/?#]|$)/);
+  await pageObject.assertPageTitle(await pageObject.expectedPageTitle());
   await expect(pageObject.claimantAnswerValue).toHaveText(claimantAnswer);
   for (const answer of [givenName, familyName, dateOfBirth, nationality, certificate]) {
     await expect(pageObject.summary).toContainText(answer);
@@ -47,6 +48,7 @@ export async function assertDeathAnswers(
 
 export async function assertFinalAnswers(pageObject: CheckYourAnswersFinalPage, answers: string[]): Promise<void> {
   await expect(pageObject.page).toHaveURL(/\/confirm\/?(?:\?.*)?$/);
+  await pageObject.assertPageTitle(await pageObject.expectedPageTitle());
   await expect(pageObject.headerText).toHaveText('Check your answers');
   for (const answer of answers) {
     await expect(pageObject.summary).toContainText(answer);

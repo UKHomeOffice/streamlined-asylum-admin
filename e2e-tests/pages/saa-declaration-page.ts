@@ -11,6 +11,7 @@ export class DeclarationPage extends BasePage {
   }
 
   async completeDeclarationPage(): Promise<void> {
+    await this.assertPageTitle(await this.expectedPageTitle());
     await this.page.getByRole('checkbox', {
       name: 'I understand and agree with the above statements'
     }).check();

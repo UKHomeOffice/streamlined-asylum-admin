@@ -15,6 +15,7 @@ export class TellUsAboutThePersonWhoHasDiedPage extends BasePage {
   }
 
   async completeTellUsAboutThePersonWhoHasDiedPage(): Promise<void> {
+    await this.assertPageTitle(await this.expectedPageTitle());
     await this.clickContinueButton();
   }
 }

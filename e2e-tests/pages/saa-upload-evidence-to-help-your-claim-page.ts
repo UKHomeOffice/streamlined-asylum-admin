@@ -15,6 +15,7 @@ export class UploadEvidenceToHelpYourClaimPage extends BasePage {
   }
 
   async completeUploadEvidenceToHelpYourClaimPage(uploadFile: string): Promise<void> {
+    await this.assertPageTitle(await this.expectedPageTitle());
     await this.uploadFileAndContinue(uploadFile);
   }
 }

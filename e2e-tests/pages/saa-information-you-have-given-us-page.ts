@@ -15,6 +15,7 @@ export class InformationYouHaveGivenUsPage extends BasePage {
   }
 
   async completeInformationYouHaveGivenUsPage(): Promise<void> {
+    await this.assertPageTitle(await this.expectedPageTitle());
     await this.clickContinueButton();
   }
 }
