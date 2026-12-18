@@ -30,3 +30,5 @@ LICENSE.md
 .eslintignore
 playwright.config.ts
 **/.git
+docs
+e2e-tests
